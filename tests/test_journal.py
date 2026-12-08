@@ -41,6 +41,7 @@ def test_commands_choices_and_past_tense():
         (b"http://localhost:9357/api/v1/cli/apply/", "apply"),
         ("https://platform.example.com/api/v1/cli/whoami/", "whoami"),
         ("http://localhost:9357/api/v1/cli/documents/Vectorstore/?name=handbook", "documents"),
+        ("http://localhost:9357/api/web/proxy/passthrough/openai/chat/completions", "passthrough"),
         ("http://localhost:9357/dashboard/", None),
     ],
 )

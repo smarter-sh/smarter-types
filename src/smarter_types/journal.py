@@ -154,6 +154,8 @@ class SmarterJournalCliCommands(SmarterEnumAbstract):
     JSON_SCHEMA = "json_schema"
     LOGS = "logs"  # FIXNOTE: THIS IS AMBIGUOUS
     MANIFEST_EXAMPLE = "example_manifest"
+    # not a cli command: a request that a Proxy forwards to its provider's api.
+    PASSTHROUGH = "passthrough"
     PROMPT = "prompt"
     PROMPT_CONFIG = "chat_config"
     STATUS = "status"
@@ -192,6 +194,7 @@ class SmarterJournalCliCommands(SmarterEnumAbstract):
             (cls.WHOAMI.value, cls.WHOAMI.value),
             (cls.RESOURCES.value, cls.RESOURCES.value),
             (cls.DOCUMENTS.value, cls.DOCUMENTS.value),
+            (cls.PASSTHROUGH.value, cls.PASSTHROUGH.value),
         ]
 
     @classmethod
@@ -221,6 +224,7 @@ class SmarterJournalCliCommands(SmarterEnumAbstract):
             cls.WHOAMI.value: "fetched identity",
             cls.RESOURCES.value: "fetched resources",
             cls.DOCUMENTS.value: "fetched documents",
+            cls.PASSTHROUGH.value: "forwarded",
         }
 
     @classmethod
