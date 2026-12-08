@@ -1,3 +1,10 @@
+## [0.4.1](https://github.com/smarter-sh/smarter-types/compare/v0.4.0...v0.4.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **kinds:** apply CustomDomain before Proxy ([eee563c](https://github.com/smarter-sh/smarter-types/commit/eee563c5dfe0e9ab400bba1661a8e854d437aa6c))
+
 # [0.4.0](https://github.com/smarter-sh/smarter-types/compare/v0.3.0...v0.4.0) (2026-12-08)
 
 
