@@ -97,6 +97,7 @@ def test_every_kind_has_a_place_in_the_order():
         ("ApiPlugin", "LLMClient"),
         ("MCPClient", "LLMClient"),
         ("Guardrail", "LLMClient"),
+        ("CustomDomain", "Proxy"),
         ("CustomDomain", "LLMClient"),
         ("LLMClient", "Prompt"),
         ("LLMClient", "Orchestrator"),
