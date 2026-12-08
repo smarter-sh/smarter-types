@@ -1,10 +1,3 @@
-# [0.4.0-alpha.1](https://github.com/smarter-sh/smarter-types/compare/v0.3.0...v0.4.0-alpha.1) (2026-12-08)
-
-
-### Features
-
-* **journal:** add the passthrough command for Proxy requests ([902469f](https://github.com/smarter-sh/smarter-types/commit/902469f5f51f43a8646d5b780d1d2f1238ca9efe))
-
 # [0.3.0](https://github.com/smarter-sh/smarter-types/compare/v0.2.1...v0.3.0) (2026-11-23)
 
 

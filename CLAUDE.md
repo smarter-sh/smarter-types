@@ -53,7 +53,7 @@ work. This file holds only what applies to nearly every task.
 | `tests/`                           | pytest tests, one module per source module                  |
 | `.github/workflows/ci.yml`         | CI: lint, mypy and tests on Python 3.10-3.14, docs, build   |
 | `.github/workflows/release.yml`    | Release: semantic-release, build, PyPI, the docs site       |
-| `release.config.js`                | semantic-release: version file, changelog                   |
+| `release.config.js`                | semantic-release: tags; on `main` only, the release commit  |
 | `codecov.yml`                      | Codecov targets: 95% project and patch                      |
 | `requirements/in/*.in`             | Unpinned requirements, compiled into `requirements/*.txt`   |
 | `docs/source/`                     | Sphinx docs: guide, api reference, ADRs (`adr/`)            |
