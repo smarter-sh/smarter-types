@@ -225,7 +225,11 @@ class SAMKinds(SmarterEnumAbstract):
            LLMClients, whose ``spec.apiKey`` may name one.
         #. **Provider**. An LLM provider names the Secret that holds its api key. LLMClients,
            Guardrails, Proxies and Vectorstores name a Provider, so it comes before them.
-        #. **Proxy**. ``spec.provider`` names a Provider, and ``spec.apiKey`` a Secret.
+        #. **CustomDomain**. A domain that serves Proxies and LLMClients. It names nothing, but a
+           Proxy's ``spec.customDomain`` and an LLMClient's ``customDomain`` name it, so it comes
+           before them.
+        #. **Proxy**. ``spec.provider`` names a Provider, ``spec.apiKey`` a Secret, and
+           ``spec.customDomain`` a CustomDomain.
         #. **LLMHostCompute**. A kind of node, and its node group. It names nothing, but an LLMHost's
            ``spec.compute`` names one.
         #. **LLMHost**. A self-hosted model. ``spec.compute`` names an LLMHostCompute, and its
@@ -244,8 +248,6 @@ class SAMKinds(SmarterEnumAbstract):
            an ApiConnection, and a WebsearchPlugin's and an ImageSearchPlugin's ``apiKey`` a Secret. A
            static Plugin and a SkillPlugin name nothing. All of them come after the Connections and
            before the LLMClients, whose ``spec.plugins`` names them.
-        #. **CustomDomain**. A domain that serves LLMClients. It names nothing, but an LLMClient's
-           ``customDomain`` names its domain, so it comes before them.
         #. **LLMClient**. It names the most kinds: a Provider, and its Plugins, Guardrails, MCPClients,
            CustomDomain and SmarterAuthToken. It comes after all of them.
         #. **Prompt**. A chat session, whose ``spec.llmclient`` names the LLMClient that it talks to.
@@ -272,6 +274,7 @@ class SAMKinds(SmarterEnumAbstract):
             cls.USER.value,
             cls.AUTH_TOKEN.value,
             cls.PROVIDER.value,
+            cls.CUSTOM_DOMAIN.value,
             cls.PROXY.value,
             cls.LLM_HOST_COMPUTE.value,
             cls.LLM_HOST.value,
@@ -287,7 +290,6 @@ class SAMKinds(SmarterEnumAbstract):
             cls.SKILL_PLUGIN.value,
             cls.WEBSEARCH_PLUGIN.value,
             cls.IMAGE_SEARCH_PLUGIN.value,
-            cls.CUSTOM_DOMAIN.value,
             cls.LLM_CLIENT.value,
             cls.PROMPT.value,
             cls.ORCHESTRATOR.value,
