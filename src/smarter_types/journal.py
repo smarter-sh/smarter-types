@@ -145,6 +145,9 @@ class SmarterJournalCliCommands(SmarterEnumAbstract):
     """
 
     APPLY = "apply"
+    # not cli commands: a person's decision about something that waits for one, e.g. a changed MCP tool.
+    APPROVE = "approve"
+    REJECT = "reject"
     DELETE = "delete"
     DEPLOY = "deploy"
     DESCRIBE = "describe"
@@ -195,6 +198,8 @@ class SmarterJournalCliCommands(SmarterEnumAbstract):
             (cls.RESOURCES.value, cls.RESOURCES.value),
             (cls.DOCUMENTS.value, cls.DOCUMENTS.value),
             (cls.PASSTHROUGH.value, cls.PASSTHROUGH.value),
+            (cls.APPROVE.value, cls.APPROVE.value),
+            (cls.REJECT.value, cls.REJECT.value),
         ]
 
     @classmethod
@@ -225,6 +230,8 @@ class SmarterJournalCliCommands(SmarterEnumAbstract):
             cls.RESOURCES.value: "fetched resources",
             cls.DOCUMENTS.value: "fetched documents",
             cls.PASSTHROUGH.value: "forwarded",
+            cls.APPROVE.value: "approved",
+            cls.REJECT.value: "rejected",
         }
 
     @classmethod
