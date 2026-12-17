@@ -8,6 +8,7 @@ The reference is generated from the package's docstrings.
 
    reference/kinds
    reference/annotations
+   reference/messages
    reference/journal
    reference/enum
    reference/exceptions

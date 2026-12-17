@@ -58,8 +58,11 @@ Features
 - **SAM annotations**: the rules of a valid annotation key and value, the
   legacy list form, the size limit, and annotation selectors
   (:doc:`guide/annotations`).
-- **Plain Python**: no Django, no Pydantic. Its only dependency is
-  ``inflection``. Typed (``py.typed``).
+- **Chat messages**: the message types of a conversation's thread, the openai
+  package's and Smarter's own, and Smarter's roles (:doc:`guide/messages`).
+- **No framework**: no Django, and ``import smarter_types`` doesn't load
+  Pydantic. Its dependencies are ``inflection``, and ``openai`` for the
+  message types. Typed (``py.typed``).
 
 .. toctree::
    :maxdepth: 2
@@ -76,6 +79,7 @@ Features
    guide/kinds
    guide/journal
    guide/annotations
+   guide/messages
 
 .. toctree::
    :maxdepth: 2

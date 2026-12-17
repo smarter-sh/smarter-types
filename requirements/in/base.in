@@ -11,3 +11,5 @@
 -r constraints.in
 
 inflection                          # pluralizes a kind's final CamelCase token (SAMKinds.plural)
+openai                              # the OpenAI chat protocol's message types (smarter_types.messages)
+typing-extensions                   # TypedDict and Required, for Python 3.10 (smarter_types.messages)
