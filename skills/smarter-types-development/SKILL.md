@@ -1,6 +1,6 @@
 ---
 name: smarter-types-development
-description: Start here for any change to the smarter-types repository, the plain-Python type definitions (SAMKinds, the apply order, the Smarter Journal's enumerations, SmarterEnumAbstract) that the Smarter platform and the Smarter Python SDK share, published to PyPI as smarter-types. Gives the non-negotiable rules, the package's design, how to add a SAM kind or cli command end to end, how the platform and the SDK re-export these classes and stay in sync, and an index of the narrower skills to load for each kind of work.
+description: Start here for any change to the smarter-types repository, the plain-Python type definitions (SAMKinds, the apply order, the Smarter Journal's enumerations, SmarterEnumAbstract, the chat message types and roles) that the Smarter platform and the Smarter Python SDK share, published to PyPI as smarter-types. Gives the non-negotiable rules, the package's design, how to add a SAM kind or cli command end to end, how the platform and the SDK re-export these classes and stay in sync, and an index of the narrower skills to load for each kind of work.
 ---
 
 # smarter-types Development
@@ -19,6 +19,7 @@ existed, each defined its own copy, and the copies drifted.
 | `src/smarter_types/kinds.py`       | `SAMKinds`: every SAM kind, `apply_order()`, `apply_rank()`, `plural()`      |
 | `src/smarter_types/journal.py`     | `SmarterJournalThings`, `SmarterJournalCliCommands`, the response keys       |
 | `src/smarter_types/enum.py`        | `SmarterEnumAbstract`: `all()`, `list_all()`, slugs, `from_url()`            |
+| `src/smarter_types/messages.py`    | Smarter's chat message types and roles, on the openai package's types        |
 | `src/smarter_types/exceptions.py`  | `SmarterTypesError`, `SmarterTypesValueError(SmarterTypesError, ValueError)` |
 | `src/smarter_types/__version__.py` | The version. **Written by semantic-release**, never by hand                  |
 | `tests/`                           | pytest tests, one module per source module                                   |
@@ -37,10 +38,12 @@ existed, each defined its own copy, and the copies drifted.
 2. **Run the tests yourself** after every change (`make test`,
    `make coverage`). Never ask the user to re-run them. Report failures
    honestly. See `smarter-types-testing`.
-3. **Plain Python only.** The only runtime dependency is `inflection`. Never
-   import Django, Pydantic or anything that needs settings or a database: the
-   SDK runs without them, and installing it must not install Django
-   (ADR-001).
+3. **No framework.** The runtime dependencies are `inflection`, and `openai`
+   for `smarter_types.messages` (ADR-001). Never import Django, use Pydantic,
+   or anything that needs settings or a database: the SDK runs without them,
+   and installing it must not install Django. `import smarter_types` must not
+   load openai (which loads Pydantic), so `smarter_types.messages` is imported
+   by name and stays out of `__init__.py`.
 4. **`SAMKinds` is the single source of truth for the existence of a kind.**
    Other enumerations derive from it: each kind of `SmarterJournalThings` is
    `SAMKinds.<MEMBER>.value`, never a repeated string literal.
@@ -92,6 +95,8 @@ consistent with most of the package wins. Say so in your summary.
 - Enumerations and constants that **both** the platform and the SDK read.
 - Helpers that return plain values, such as a tuple of Django model `choices`
   (a list of string pairs needs no Django).
+- The types of a conversation's messages, built on the openai package's own
+  TypedDicts, never copies of them (`smarter_types.messages`).
 - **Not:** anything only one side needs (e.g. the web console's icon of each
   kind stays in the platform), Pydantic models, Django models, forms,
   serializers, or anything that reads settings or a database.

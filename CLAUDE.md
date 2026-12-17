@@ -27,9 +27,11 @@ work. This file holds only what applies to nearly every task.
    `Claude <noreply@anthropic.com>`. See `smarter-types-git-commits`.
 2. **Run the tests yourself** after any change (`make test`, `make coverage`).
    Report failures honestly.
-3. **Plain Python only.** The only runtime dependency is `inflection`. Nothing
-   here may import Django or Pydantic, or need settings or a database: the SDK
-   runs without them.
+3. **No framework.** The runtime dependencies are `inflection`, and `openai`
+   for `smarter_types.messages` (ADR-001). Nothing here may import Django,
+   use Pydantic, or need settings or a database: the SDK runs without them.
+   `import smarter_types` must not load openai or Pydantic, so
+   `smarter_types.messages` stays out of `__init__.py`.
 4. **`SAMKinds` is the single source of truth for the existence of a kind.**
    Other enumerations take their values from it, and every kind has a
    deliberate place in `SAMKinds.apply_order()`.
@@ -48,6 +50,7 @@ work. This file holds only what applies to nearly every task.
 | `src/smarter_types/kinds.py`       | `SAMKinds`: every SAM kind, and the apply order             |
 | `src/smarter_types/journal.py`     | The journal's things, cli commands and response keys        |
 | `src/smarter_types/enum.py`        | `SmarterEnumAbstract`, the enumerations' base class         |
+| `src/smarter_types/messages.py`    | Smarter's chat message types and roles (imports openai)     |
 | `src/smarter_types/exceptions.py`  | `SmarterTypesError`, `SmarterTypesValueError`               |
 | `src/smarter_types/__version__.py` | The version. Written by semantic-release, never by hand     |
 | `tests/`                           | pytest tests, one module per source module                  |

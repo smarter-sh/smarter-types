@@ -51,8 +51,16 @@ don't change.
 - **`smarter_types.exceptions`**: `SmarterTypesError`, and
   `SmarterTypesValueError`, which is also a `ValueError`.
 
-Plain Python: no Django, no Pydantic. Its only dependency is
-[inflection](https://pypi.org/project/inflection/). Typed (`py.typed`).
+- **`smarter_types.messages`**: the message types of a conversation's thread:
+  the openai package's own, and Smarter's (`SmarterNoteMessageParam`,
+  `SmarterErrorMessageParam`, `SmarterToolMessageParam`,
+  `SmarterThreadMessage`), with Smarter's roles (`SMARTER_ROLES`). Import it
+  by name: `import smarter_types` doesn't load it.
+
+No Django, and `import smarter_types` doesn't load Pydantic. Its dependencies
+are [inflection](https://pypi.org/project/inflection/), and
+[openai](https://pypi.org/project/openai/) for `smarter_types.messages`.
+Typed (`py.typed`).
 
 ## Installation
 
