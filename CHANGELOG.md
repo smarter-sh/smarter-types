@@ -1,3 +1,15 @@
+# [0.6.0](https://github.com/smarter-sh/smarter-types/compare/v0.5.0...v0.6.0) (2026-12-17)
+
+
+### Bug Fixes
+
+* **messages:** read a role on python 3.10, and test the import guard ([5609042](https://github.com/smarter-sh/smarter-types/commit/5609042a82be82674959c0fbf232a0ec2e08536d))
+
+
+### Features
+
+* **messages:** add the chat message types and roles, on openai's ([93c4b19](https://github.com/smarter-sh/smarter-types/commit/93c4b1915b872986b89da76d12264ed7081594ce))
+
 # [0.5.0](https://github.com/smarter-sh/smarter-types/compare/v0.4.1...v0.5.0) (2026-12-17)
 
 
