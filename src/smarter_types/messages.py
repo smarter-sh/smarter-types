@@ -31,19 +31,33 @@ openai package declares message content and tool calls as ``Iterable``, which Py
 lazily, into an iterator that can be read only once.
 """
 
-from typing import Final, Literal, Union, get_args, get_type_hints
+from typing import Final, Literal, Union, get_args
 
+import typing_extensions
 from openai.types.chat import ChatCompletionMessageParam, ChatCompletionToolMessageParam
 from typing_extensions import Required, TypedDict
 
 ROLE_KEY: Final = "role"
 """The key of a message's role, in every message type of the OpenAI protocol and of Smarter."""
 
-# openai's modules declare their annotations as strings, so Python files every key of its types as
-# optional: check the key among all of them.
-_TOOL_MESSAGE_KEYS = ChatCompletionToolMessageParam.__required_keys__ | ChatCompletionToolMessageParam.__optional_keys__
-if ROLE_KEY not in _TOOL_MESSAGE_KEYS:
-    raise ImportError(f"openai's ChatCompletionToolMessageParam no longer has the key {ROLE_KEY!r}")
+
+def require_key(message_type: type, key: str) -> None:
+    """
+    Check that a message type still has a key, so that a key that openai renames fails on import.
+
+    openai's modules declare their annotations as strings, so Python files every key of its types
+    as optional: the key is looked for among all of them.
+
+    :param message_type: A message's TypedDict, e.g. openai's ``ChatCompletionToolMessageParam``.
+    :param key: The key, e.g. :data:`ROLE_KEY`.
+    :raises ImportError: If the type has no such key.
+    """
+    keys = message_type.__required_keys__ | message_type.__optional_keys__  # type: ignore[attr-defined]
+    if key not in keys:
+        raise ImportError(f"openai's {message_type.__name__} no longer has the key {key!r}")
+
+
+require_key(ChatCompletionToolMessageParam, ROLE_KEY)
 
 
 class SmarterNoteMessageParam(TypedDict, total=False):
@@ -86,7 +100,10 @@ def message_role(message_type: type) -> str:
     :returns: The role, e.g. ``smarter`` or ``user``.
     :raises ValueError: If the type's role is not a ``Literal`` of exactly one role.
     """
-    hints = get_type_hints(message_type)
+    # typing_extensions' get_type_hints removes Required from a key's type on every Python version.
+    # typing's leaves it there before Python 3.11. Called through the module, so that pyupgrade
+    # doesn't rewrite the import to typing's.
+    hints = typing_extensions.get_type_hints(message_type)
     roles = get_args(hints[ROLE_KEY])
     if len(roles) != 1:
         raise ValueError(f"{message_type.__name__}'s role is not a Literal of one role: {roles!r}")

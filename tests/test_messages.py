@@ -18,6 +18,7 @@ from smarter_types.messages import (
     SmarterThreadMessage,
     SmarterToolMessageParam,
     message_role,
+    require_key,
 )
 
 
@@ -66,3 +67,10 @@ def test_package_import_does_not_load_openai():
     code = "import sys, smarter_types; print('openai' in sys.modules)"
     result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
     assert result.stdout.strip() == "False"
+
+
+def test_require_key():
+    """A message type that lacks a key fails as an import would, and one that has it passes."""
+    require_key(SmarterToolMessageParam, "name")
+    with pytest.raises(ImportError, match="no_such_key"):
+        require_key(SmarterToolMessageParam, "no_such_key")
