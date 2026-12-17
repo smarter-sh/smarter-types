@@ -1,0 +1,81 @@
+name: "🐛 Bug Report"
+description: Create a new ticket for a bug.
+title: "🐛 [BUG] - <title>"
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: "Description"
+      description: What happened, and what did you expect to happen instead?
+      placeholder: Short and explicit description of the bug...
+    validations:
+      required: true
+  - type: textarea
+    id: reprod
+    attributes:
+      label: "Reproduction"
+      description: The smallest Python code that shows the bug.
+      value: |
+        from smarter_types import SAMKinds
+
+        SAMKinds.str_to_kind("...")
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: traceback
+    attributes:
+      label: "Traceback or output"
+      description: Paste the traceback or the wrong output. This will be automatically formatted into code, so no need for backticks.
+      render: shell
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: "smarter-types version"
+      description: "The output of: pip show smarter-types"
+      placeholder: ex. 0.6.0
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: "Python version"
+      description: "The output of: python --version"
+      placeholder: ex. 3.12.4
+    validations:
+      required: true
+  - type: input
+    id: openai
+    attributes:
+      label: "openai version"
+      description: "Only for smarter_types.messages. The output of: pip show openai"
+      placeholder: ex. 2.54.0
+    validations:
+      required: false
+  - type: dropdown
+    id: caller
+    attributes:
+      label: "Used from"
+      description: Where do you use smarter-types?
+      multiple: true
+      options:
+        - The Smarter platform
+        - The Smarter Python SDK (smarter-api)
+        - My own code
+    validations:
+      required: false
+  - type: dropdown
+    id: os
+    attributes:
+      label: "OS"
+      description: What is the impacted environment?
+      multiple: true
+      options:
+        - Windows
+        - Linux
+        - Mac
+    validations:
+      required: false
