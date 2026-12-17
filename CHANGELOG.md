@@ -1,3 +1,10 @@
+# [0.5.0](https://github.com/smarter-sh/smarter-types/compare/v0.4.1...v0.5.0) (2026-12-17)
+
+
+### Features
+
+* **journal:** add the approve and reject commands ([7d3885d](https://github.com/smarter-sh/smarter-types/commit/7d3885d3b9243a9dcf414bc9347232baabf531dd)), closes [smarter-sh/smarter#1290](https://github.com/smarter-sh/smarter/issues/1290)
+
 ## [0.4.1](https://github.com/smarter-sh/smarter-types/compare/v0.4.0...v0.4.1) (2026-12-08)
 
 
