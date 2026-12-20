@@ -12,7 +12,9 @@ from smarter_types.messages import (
     ROLE_KEY,
     SMARTER_ERROR_ROLE,
     SMARTER_NOTE_ROLE,
+    SMARTER_NOTE_SOURCES,
     SMARTER_ROLES,
+    SMARTER_SOURCE_KEY,
     SmarterErrorMessageParam,
     SmarterNoteMessageParam,
     SmarterThreadMessage,
@@ -84,9 +86,12 @@ def test_all():
         "ROLE_KEY",
         "SMARTER_ERROR_ROLE",
         "SMARTER_NOTE_ROLE",
+        "SMARTER_NOTE_SOURCES",
         "SMARTER_ROLES",
+        "SMARTER_SOURCE_KEY",
         "SmarterErrorMessageParam",
         "SmarterNoteMessageParam",
+        "SmarterNoteSource",
         "SmarterThreadMessage",
         "SmarterToolMessageParam",
         "message_role",
@@ -94,3 +99,12 @@ def test_all():
     ]
     for name in messages.__all__:
         assert hasattr(messages, name)
+
+
+def test_a_note_says_what_wrote_it():
+    """A note may name what wrote it, for a style of its own in Smarter Chat, and is the platform's without one."""
+    assert SMARTER_SOURCE_KEY == "smarter_source"
+    assert SMARTER_NOTE_SOURCES == frozenset(("interview",))
+    assert SMARTER_SOURCE_KEY in SmarterNoteMessageParam.__optional_keys__
+    note = SmarterNoteMessageParam(role="smarter", content="Smarter asked step lists.", smarter_source="interview")
+    assert note[SMARTER_SOURCE_KEY] in SMARTER_NOTE_SOURCES

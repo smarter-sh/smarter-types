@@ -5,7 +5,8 @@ A thread is mostly OpenAI messages, typed with the openai package's ``...Message
 Smarter adds three message types, each typed here as openai types its own:
 
 - :class:`SmarterNoteMessageParam`, role ``smarter``: a note about what the platform did, which
-  Smarter Chat displays.
+  Smarter Chat displays. A note that its ``smarter_source`` names, e.g. an LLMClient's Interview,
+  is displayed in a style of its own.
 - :class:`SmarterErrorMessageParam`, role ``smarter_error``: a failed prompt's error, which Smarter
   Chat displays.
 - :class:`SmarterToolMessageParam`: a tool message, with the ``name`` of the tool, which Smarter
@@ -60,11 +61,32 @@ def require_key(message_type: type, key: str) -> None:
 require_key(ChatCompletionToolMessageParam, ROLE_KEY)
 
 
+SMARTER_SOURCE_KEY: Final = "smarter_source"
+"""The key of what wrote a note, in :class:`SmarterNoteMessageParam`."""
+
+SmarterNoteSource = Literal["interview"]
+"""
+What wrote a note, which Smarter Chat displays in a style of its own:
+
+- ``interview``: the LLMClient's Interview, a survey or a quiz, which says what it asked, what it
+  saved as each answer, and which step it chose next.
+"""
+
+SMARTER_NOTE_SOURCES: Final = frozenset(get_args(SmarterNoteSource))
+"""Every value of a note's ``smarter_source``."""
+
+
 class SmarterNoteMessageParam(TypedDict, total=False):
-    """A note about what the platform did, which Smarter Chat displays, and which is never sent to an LLM."""
+    """
+    A note about what the platform did, which Smarter Chat displays, and which is never sent to an LLM.
+
+    Its optional ``smarter_source`` says what wrote it, for a note that Smarter Chat displays in a
+    style of its own. A note without one is the platform's.
+    """
 
     role: Required[Literal["smarter"]]
     content: Required[str]
+    smarter_source: SmarterNoteSource
 
 
 class SmarterErrorMessageParam(TypedDict, total=False):
@@ -125,9 +147,12 @@ __all__ = [
     "ROLE_KEY",
     "SMARTER_ERROR_ROLE",
     "SMARTER_NOTE_ROLE",
+    "SMARTER_NOTE_SOURCES",
     "SMARTER_ROLES",
+    "SMARTER_SOURCE_KEY",
     "SmarterErrorMessageParam",
     "SmarterNoteMessageParam",
+    "SmarterNoteSource",
     "SmarterThreadMessage",
     "SmarterToolMessageParam",
     "message_role",
