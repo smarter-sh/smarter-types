@@ -119,3 +119,17 @@ SMARTER_ERROR_ROLE: Final = message_role(SmarterErrorMessageParam)
 
 SMARTER_ROLES: Final = frozenset((SMARTER_NOTE_ROLE, SMARTER_ERROR_ROLE))
 """Smarter's own roles, which Smarter Chat displays, and which are never sent to an LLM."""
+
+
+__all__ = [
+    "ROLE_KEY",
+    "SMARTER_ERROR_ROLE",
+    "SMARTER_NOTE_ROLE",
+    "SMARTER_ROLES",
+    "SmarterErrorMessageParam",
+    "SmarterNoteMessageParam",
+    "SmarterThreadMessage",
+    "SmarterToolMessageParam",
+    "message_role",
+    "require_key",
+]

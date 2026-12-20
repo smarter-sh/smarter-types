@@ -74,3 +74,23 @@ def test_require_key():
     require_key(SmarterToolMessageParam, "name")
     with pytest.raises(ImportError, match="no_such_key"):
         require_key(SmarterToolMessageParam, "no_such_key")
+
+
+def test_all():
+    """__all__ names the module's public api, each name once, and nothing it imports from openai."""
+    import smarter_types.messages as messages
+
+    assert sorted(messages.__all__) == [
+        "ROLE_KEY",
+        "SMARTER_ERROR_ROLE",
+        "SMARTER_NOTE_ROLE",
+        "SMARTER_ROLES",
+        "SmarterErrorMessageParam",
+        "SmarterNoteMessageParam",
+        "SmarterThreadMessage",
+        "SmarterToolMessageParam",
+        "message_role",
+        "require_key",
+    ]
+    for name in messages.__all__:
+        assert hasattr(messages, name)

@@ -44,6 +44,7 @@ def test_commands_choices_and_past_tense():
         ("http://localhost:9357/api/web/proxy/passthrough/openai/chat/completions", "passthrough"),
         ("http://localhost:9357/api/v1/mcpclients/12/pins/34/approve/", "approve"),
         ("http://localhost:9357/api/v1/mcpclients/12/pins/34/reject/", "reject"),
+        ("http://localhost:9357/api/v1/llm-clients/12/feedback/", "feedback"),
         ("http://localhost:9357/dashboard/", None),
     ],
 )
