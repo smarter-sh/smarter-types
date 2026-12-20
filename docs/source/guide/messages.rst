@@ -7,7 +7,9 @@ the OpenAI chat completion api, plus three message types of Smarter's own.
 agree on what a thread can hold:
 
 - :class:`~smarter_types.messages.SmarterNoteMessageParam`, role ``smarter``:
-  a note about what the platform did, e.g. which tool it called.
+  a note about what the platform did, e.g. which tool it called. Its optional
+  ``smarter_source`` says what wrote it, so that Smarter Chat can display it in a
+  style of its own: ``interview`` for the notes of an LLMClient's Interview.
 - :class:`~smarter_types.messages.SmarterErrorMessageParam`, role
   ``smarter_error``: a failed prompt's error.
 - :class:`~smarter_types.messages.SmarterToolMessageParam`: OpenAI's tool
