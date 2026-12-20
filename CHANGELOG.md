@@ -1,3 +1,10 @@
+# [0.8.0](https://github.com/smarter-sh/smarter-types/compare/v0.7.0...v0.8.0) (2026-12-20)
+
+
+### Features
+
+* **messages:** add smarter_source, which names what wrote a note ([de63bcd](https://github.com/smarter-sh/smarter-types/commit/de63bcd565824c2a9fc340f089ada3cc97f7f4a6))
+
 # [0.7.0](https://github.com/smarter-sh/smarter-types/compare/v0.6.0...v0.7.0) (2026-12-20)
 
 
