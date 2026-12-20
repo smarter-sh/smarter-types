@@ -1,3 +1,10 @@
+# [0.7.0](https://github.com/smarter-sh/smarter-types/compare/v0.6.0...v0.7.0) (2026-12-20)
+
+
+### Features
+
+* **kinds:** add the Interview kind and the feedback command ([f038b62](https://github.com/smarter-sh/smarter-types/commit/f038b62d8858f7f34928dd41157255abc6572280))
+
 # [0.6.0](https://github.com/smarter-sh/smarter-types/compare/v0.5.0...v0.6.0) (2026-12-17)
 
 
