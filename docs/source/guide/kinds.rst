@@ -7,7 +7,7 @@ The kinds
 :class:`~smarter_types.kinds.SAMKinds` has one member for every kind of Smarter
 Application Manifest: plugins, connections, account resources (accounts,
 users, api keys, secrets, guardrails, budgets), prompt resources (LLMClients,
-LLMHosts, MCPClients, custom domains, orchestrators), providers, proxies, and
+LLMHosts, MCPClients, custom domains, interviews, orchestrators), providers, proxies, and
 vector stores. Its class methods read and group them:
 
 .. code-block:: python
@@ -52,7 +52,7 @@ in it. A kind that isn't a SAM kind ranks last. Sort by it:
 ``sorted()`` is stable, so manifests of the same kind keep their order.
 Accounts come first, because everything belongs to one; Secrets come next,
 before everything that names a Secret, Users included; LLMClients come after the Plugins, Guardrails,
-MCPClients and CustomDomains they name; and Budgets come last, because they can
+MCPClients, Interviews and CustomDomains they name; and Budgets come last, because they can
 name nearly any kind of resource. The docstring of
 :meth:`~smarter_types.kinds.SAMKinds.apply_order` gives every kind's place,
 and why.

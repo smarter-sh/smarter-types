@@ -71,6 +71,7 @@ class SmarterJournalThings(SmarterEnumAbstract):
     CUSTOM_DOMAIN = SAMKinds.CUSTOM_DOMAIN.value
     GUARDRAIL = SAMKinds.GUARDRAIL.value
     IMAGE_SEARCH_PLUGIN = SAMKinds.IMAGE_SEARCH_PLUGIN.value
+    INTERVIEW = SAMKinds.INTERVIEW.value
     LLM_CLIENT = SAMKinds.LLM_CLIENT.value
     LLMHOST = SAMKinds.LLM_HOST.value
     LLMHOST_COMPUTE = SAMKinds.LLM_HOST_COMPUTE.value
@@ -115,6 +116,7 @@ class SmarterJournalThings(SmarterEnumAbstract):
             (cls.CUSTOM_DOMAIN.value, cls.CUSTOM_DOMAIN.value),
             (cls.GUARDRAIL.value, cls.GUARDRAIL.value),
             (cls.IMAGE_SEARCH_PLUGIN.value, cls.IMAGE_SEARCH_PLUGIN.value),
+            (cls.INTERVIEW.value, cls.INTERVIEW.value),
             (cls.LLM_CLIENT.value, cls.LLM_CLIENT.value),
             (cls.MCPCLIENT.value, cls.MCPCLIENT.value),
             (cls.ORCHESTRATOR.value, cls.ORCHESTRATOR.value),
@@ -153,6 +155,8 @@ class SmarterJournalCliCommands(SmarterEnumAbstract):
     DESCRIBE = "describe"
     DOCUMENTS = "documents"
     ENABLE_JOURNAL = "journal"  # FIXNOTE: THIS IS AMBIGUOUS
+    # not a cli command: a person's like or dislike of a message of a chat.
+    FEEDBACK = "feedback"
     GET = "get"
     JSON_SCHEMA = "json_schema"
     LOGS = "logs"  # FIXNOTE: THIS IS AMBIGUOUS
@@ -200,6 +204,7 @@ class SmarterJournalCliCommands(SmarterEnumAbstract):
             (cls.PASSTHROUGH.value, cls.PASSTHROUGH.value),
             (cls.APPROVE.value, cls.APPROVE.value),
             (cls.REJECT.value, cls.REJECT.value),
+            (cls.FEEDBACK.value, cls.FEEDBACK.value),
         ]
 
     @classmethod
@@ -232,6 +237,7 @@ class SmarterJournalCliCommands(SmarterEnumAbstract):
             cls.PASSTHROUGH.value: "forwarded",
             cls.APPROVE.value: "approved",
             cls.REJECT.value: "rejected",
+            cls.FEEDBACK.value: "saved feedback",
         }
 
     @classmethod

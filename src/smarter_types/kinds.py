@@ -98,6 +98,9 @@ class SAMKinds(SmarterEnumAbstract):
     CUSTOM_DOMAIN = "CustomDomain"
     """A domain that serves LLMClients."""
 
+    INTERVIEW = "Interview"
+    """A survey or a quiz that an LLMClient holds with a person: its steps, and the order in which they are asked."""
+
     LLM_HOST = "LLMHost"
     """A self-hosted model."""
 
@@ -248,8 +251,10 @@ class SAMKinds(SmarterEnumAbstract):
            an ApiConnection, and a WebsearchPlugin's and an ImageSearchPlugin's ``apiKey`` a Secret. A
            static Plugin and a SkillPlugin name nothing. All of them come after the Connections and
            before the LLMClients, whose ``spec.plugins`` names them.
+        #. **Interview**. A survey or a quiz. It names nothing, but an LLMClient names the Interview that
+           it holds, so it comes before them.
         #. **LLMClient**. It names the most kinds: a Provider, and its Plugins, Guardrails, MCPClients,
-           CustomDomain and SmarterAuthToken. It comes after all of them.
+           Interview, CustomDomain and SmarterAuthToken. It comes after all of them.
         #. **Prompt**. A chat session, whose ``spec.llmclient`` names the LLMClient that it talks to.
         #. **Orchestrator**. Each of ``spec.config.harnesses`` names an LLMClient, by ``llmClientName``.
         #. **Budget**. Last, because ``spec.resources`` can name nearly any kind of resource: Accounts,
@@ -290,6 +295,7 @@ class SAMKinds(SmarterEnumAbstract):
             cls.SKILL_PLUGIN.value,
             cls.WEBSEARCH_PLUGIN.value,
             cls.IMAGE_SEARCH_PLUGIN.value,
+            cls.INTERVIEW.value,
             cls.LLM_CLIENT.value,
             cls.PROMPT.value,
             cls.ORCHESTRATOR.value,
