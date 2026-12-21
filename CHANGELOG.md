@@ -1,3 +1,10 @@
+# [0.9.0](https://github.com/smarter-sh/smarter-types/compare/v0.8.0...v0.9.0) (2026-12-21)
+
+
+### Features
+
+* **kinds:** add the Catalog kind, for an LLMClient's orders ([d3a7549](https://github.com/smarter-sh/smarter-types/commit/d3a7549f3e55a34472086207349b0050530298ae))
+
 # [0.8.0](https://github.com/smarter-sh/smarter-types/compare/v0.7.0...v0.8.0) (2026-12-20)
 
 
