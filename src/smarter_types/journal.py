@@ -68,6 +68,7 @@ class SmarterJournalThings(SmarterEnumAbstract):
     AUTH_TOKEN = SAMKinds.AUTH_TOKEN.value
     API_CONNECTION = SAMKinds.API_CONNECTION.value
     BUDGET = SAMKinds.BUDGET.value
+    CATALOG = SAMKinds.CATALOG.value
     CUSTOM_DOMAIN = SAMKinds.CUSTOM_DOMAIN.value
     GUARDRAIL = SAMKinds.GUARDRAIL.value
     IMAGE_SEARCH_PLUGIN = SAMKinds.IMAGE_SEARCH_PLUGIN.value
@@ -113,6 +114,7 @@ class SmarterJournalThings(SmarterEnumAbstract):
             (cls.API_PLUGIN.value, cls.API_PLUGIN.value),
             (cls.AUTH_TOKEN.value, cls.AUTH_TOKEN.value),
             (cls.BUDGET.value, cls.BUDGET.value),
+            (cls.CATALOG.value, cls.CATALOG.value),
             (cls.CUSTOM_DOMAIN.value, cls.CUSTOM_DOMAIN.value),
             (cls.GUARDRAIL.value, cls.GUARDRAIL.value),
             (cls.IMAGE_SEARCH_PLUGIN.value, cls.IMAGE_SEARCH_PLUGIN.value),

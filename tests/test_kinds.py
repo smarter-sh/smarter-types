@@ -100,6 +100,7 @@ def test_every_kind_has_a_place_in_the_order():
         ("CustomDomain", "Proxy"),
         ("CustomDomain", "LLMClient"),
         ("Interview", "LLMClient"),
+        ("Catalog", "Interview"),
         ("LLMClient", "Prompt"),
         ("LLMClient", "Orchestrator"),
         ("LLMClient", "Budget"),
