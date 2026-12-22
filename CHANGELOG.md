@@ -1,3 +1,15 @@
+# [0.11.0](https://github.com/smarter-sh/smarter-types/compare/v0.10.0...v0.11.0) (2026-12-22)
+
+
+### Bug Fixes
+
+* **kinds:** build the kinds' tables and message roles only once ([a4d236d](https://github.com/smarter-sh/smarter-types/commit/a4d236d3dfcf19de730ef41899510309de5825cc))
+
+
+### Features
+
+* **kinds:** add SAM apps and each plugin's class and data key ([af4cdd6](https://github.com/smarter-sh/smarter-types/commit/af4cdd66ed46f7af5a2333506af78d2c304ae057))
+
 # [0.10.0](https://github.com/smarter-sh/smarter-types/compare/v0.9.0...v0.10.0) (2026-12-22)
 
 

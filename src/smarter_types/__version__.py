@@ -1,3 +1,3 @@
 # DO NOT EDIT.
 # Managed by semantic-release, through release.config.js.
-__version__ = "0.10.0"
+__version__ = "0.11.0"
