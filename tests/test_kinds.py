@@ -101,6 +101,8 @@ def test_every_kind_has_a_place_in_the_order():
         ("CustomDomain", "LLMClient"),
         ("Interview", "LLMClient"),
         ("Catalog", "Interview"),
+        ("Secret", "FileLibraryPlugin"),
+        ("FileLibraryPlugin", "LLMClient"),
         ("LLMClient", "Prompt"),
         ("LLMClient", "Orchestrator"),
         ("LLMClient", "Budget"),

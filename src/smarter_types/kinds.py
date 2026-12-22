@@ -62,6 +62,9 @@ class SAMKinds(SmarterEnumAbstract):
     Experimental.
     """
 
+    FILE_LIBRARY_PLUGIN = "FileLibraryPlugin"
+    """A plugin that shows files, images or documents, from an operator's own storage, such as an S3 bucket."""
+
     # connections
     API_CONNECTION = "ApiConnection"
     """The url and credentials of a web api, which ApiPlugins call."""
@@ -192,6 +195,7 @@ class SAMKinds(SmarterEnumAbstract):
             cls.SQL_PLUGIN,
             cls.WEBSEARCH_PLUGIN,
             cls.IMAGE_SEARCH_PLUGIN,
+            cls.FILE_LIBRARY_PLUGIN,
         ]
 
     @classmethod
@@ -300,6 +304,7 @@ class SAMKinds(SmarterEnumAbstract):
             cls.SKILL_PLUGIN.value,
             cls.WEBSEARCH_PLUGIN.value,
             cls.IMAGE_SEARCH_PLUGIN.value,
+            cls.FILE_LIBRARY_PLUGIN.value,
             cls.CATALOG.value,
             cls.INTERVIEW.value,
             cls.LLM_CLIENT.value,
