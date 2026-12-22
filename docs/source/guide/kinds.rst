@@ -23,6 +23,53 @@ vector stores. Its class methods read and group them:
 :meth:`~smarter_types.kinds.SAMKinds.plural` pluralizes only the final
 CamelCase word, so ``ApiConnection`` becomes ``ApiConnections``.
 
+Apps
+----
+
+Each kind belongs to one app: the family of kinds that make up one feature.
+Most apps have a single kind, which names them. The Connection app has the
+ApiConnection and SqlConnection kinds, the LLMHost app has LLMHost and
+LLMHostCompute, and the LLMTool app has every kind of plugin. The Smarter
+platform turns an app on or off as a whole, so an operator who turns off
+Connections turns off both kinds of connection.
+
+.. code-block:: python
+
+    from smarter_types import SAMKinds
+
+    SAMKinds.app_of("LLMHostCompute").name  # "LLMHost"
+    for app in SAMKinds.apps():
+        print(app.name, [kind.value for kind in app.kinds])
+
+Plugins
+-------
+
+A plugin manifest names what it is twice, in its ``kind`` and its
+``metadata.pluginClass``, and keeps its configuration under a key of ``spec``
+that depends on its kind:
+
+.. code-block:: yaml
+
+    kind: SqlPlugin
+    metadata:
+      pluginClass: sql
+    spec:
+      connection: stackademy_sql
+      sqlData: ...
+
+:meth:`~smarter_types.kinds.SAMKinds.plugins` gives each kind of plugin with
+those two words, as a :class:`~smarter_types.kinds.SAMPlugin`, and
+:class:`~smarter_types.kinds.SAMPluginClasses` enumerates the plugin classes.
+Look a plugin up by either one:
+
+.. code-block:: python
+
+    from smarter_types import SAMKinds
+
+    SAMKinds.plugin("SqlPlugin").plugin_class.value  # "sql"
+    SAMKinds.plugin("SqlPlugin").data_key            # "sqlData"
+    SAMKinds.plugin_of_class("filelibrary").kind     # SAMKinds.FILE_LIBRARY_PLUGIN
+
 The apply order
 ---------------
 
@@ -62,7 +109,9 @@ Adding a kind
 
 A new kind is a member of ``SAMKinds`` **and** a deliberate place in
 ``apply_order()``: after every kind its manifests may name, and before every
-kind that may name it. The tests fail until both exist. Then:
+kind that may name it. The tests fail until both exist. A new kind of plugin
+also needs its row in ``SAMKinds.plugins()``, with a new member of
+``SAMPluginClasses``. Then:
 
 #. Release smarter-types (a ``feat`` commit makes a minor release).
 #. Raise the platform's and the SDK's minimum version of ``smarter-types`` to

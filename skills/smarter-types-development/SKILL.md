@@ -131,8 +131,9 @@ how a change here lands there:
 
 1. `kinds.py`: add the member to `SAMKinds`, in its group (plugins,
    connections, account, prompt, provider, proxy, vectorstore), with a
-   docstring. If it is a plugin or connection, add it to `all_plugins()` or
-   `all_connections()`.
+   docstring. Add it to its app in `apps()`, or add an app. A plugin also gets its
+   row in `plugins()`, with a new member of `SAMPluginClasses`; a connection
+   goes in `all_connections()`.
 2. `kinds.py`: give it a place in `apply_order()`, and a numbered entry in
    that method's docstring saying what it names and what names it.
 3. `journal.py`: add it to `SmarterJournalThings`, its value taken from

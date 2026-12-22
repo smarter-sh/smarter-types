@@ -32,6 +32,7 @@ openai package declares message content and tool calls as ``Iterable``, which Py
 lazily, into an iterator that can be read only once.
 """
 
+import functools
 from typing import Final, Literal, Union, get_args
 
 import typing_extensions
@@ -111,6 +112,7 @@ SmarterThreadMessage = Union[
 """A message of a thread: an OpenAI message, or one of Smarter's own."""
 
 
+@functools.cache
 def message_role(message_type: type) -> str:
     """
     Return the role of a message type, as the ``Literal`` of its ``role`` declares it.
