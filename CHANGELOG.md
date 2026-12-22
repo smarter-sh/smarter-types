@@ -1,3 +1,10 @@
+# [0.10.0](https://github.com/smarter-sh/smarter-types/compare/v0.9.0...v0.10.0) (2026-12-22)
+
+
+### Features
+
+* **kinds:** add the FileLibraryPlugin kind, for an operator's files ([484c7ed](https://github.com/smarter-sh/smarter-types/commit/484c7edf85c27732635d44c4d67cde700fae9796))
+
 # [0.9.0](https://github.com/smarter-sh/smarter-types/compare/v0.8.0...v0.9.0) (2026-12-21)
 
 
