@@ -38,6 +38,16 @@ def test_message_role_of_an_openai_type():
     assert message_role(ChatCompletionUserMessageParam) == "user"
 
 
+def test_message_role_is_cached():
+    """A type's annotations are read once: the second call is answered from the cache."""
+    message_role.cache_clear()
+    message_role(ChatCompletionUserMessageParam)
+    message_role(ChatCompletionUserMessageParam)
+    info = message_role.cache_info()
+    assert info.misses == 1
+    assert info.hits == 1
+
+
 def test_message_role_of_a_type_with_several_roles():
     """A type whose role is not a Literal of exactly one role is refused."""
 

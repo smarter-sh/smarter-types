@@ -8,6 +8,7 @@ SDK and every other enumeration of kinds, such as
 
 from __future__ import annotations
 
+import functools
 import re
 from typing import NamedTuple
 
@@ -193,6 +194,7 @@ class SAMKinds(SmarterEnumAbstract):
         return kinds
 
     @classmethod
+    @functools.cache
     def apps(cls) -> tuple[SAMApp, ...]:
         """
         Return the apps of SAM: the families of kinds that make up one feature, in alphabetical order.
@@ -256,6 +258,7 @@ class SAMKinds(SmarterEnumAbstract):
         raise SmarterTypesValueError(f"Invalid SAMKinds value: {kind!r}.")
 
     @classmethod
+    @functools.cache
     def plugins(cls) -> tuple[SAMPlugin, ...]:
         """
         Return each kind of plugin, with the words that its manifests use for it.
@@ -347,6 +350,7 @@ class SAMKinds(SmarterEnumAbstract):
         return [cls.API_CONNECTION, cls.SQL_CONNECTION]
 
     @classmethod
+    @functools.cache
     def apply_order(cls) -> tuple[str, ...]:
         """
         Return the order in which to apply manifests: each kind after the kinds that its manifests may name.

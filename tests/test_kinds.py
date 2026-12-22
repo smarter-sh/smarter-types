@@ -75,6 +75,20 @@ def test_plugins_and_connections():
     }
 
 
+def test_tables_are_built_once():
+    """The tables of kinds are cached: every call returns the same tuple."""
+    assert SAMKinds.apps() is SAMKinds.apps()
+    assert SAMKinds.plugins() is SAMKinds.plugins()
+    assert SAMKinds.apply_order() is SAMKinds.apply_order()
+
+
+def test_all_plugins_is_a_new_list():
+    """All_plugins() returns a new list each time, so that a caller who changes one can't change the next."""
+    plugins = SAMKinds.all_plugins()
+    plugins.clear()
+    assert SAMKinds.all_plugins()
+
+
 def test_every_kind_has_one_app():
     """Every kind belongs to exactly one app, and the apps are named once each, in alphabetical order."""
     apps = SAMKinds.apps()
