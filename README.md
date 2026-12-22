@@ -41,7 +41,10 @@ don't change.
 
 - **`smarter_types.kinds.SAMKinds`**: every SAM kind, and the single source of
   truth for which kinds exist. `str_to_kind()`, `plural()`, `all_plugins()`,
-  `all_connections()`, and the apply order: `apply_order()` and `apply_rank()`.
+  `all_connections()`, the apps that group the kinds (`apps()`, `app_of()`), each
+  plugin's `metadata.pluginClass` and `spec` data key (`plugins()`, `plugin()`,
+  `plugin_of_class()`, `SAMPluginClasses`), and the apply order: `apply_order()`
+  and `apply_rank()`.
 - **`smarter_types.journal`**: `SmarterJournalThings` (the things the Smarter
   Journal records; each kind's value comes from `SAMKinds`),
   `SmarterJournalCliCommands` (the verbs of `/api/v1/cli/`), and the keys of

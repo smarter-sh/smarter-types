@@ -9,6 +9,7 @@ SDK and every other enumeration of kinds, such as
 from __future__ import annotations
 
 import re
+from typing import NamedTuple
 
 import inflection
 
@@ -183,20 +184,157 @@ class SAMKinds(SmarterEnumAbstract):
     @classmethod
     def all_plugins(cls) -> list[SAMKinds]:
         """
-        Return the kinds of plugin.
+        Return the kinds of plugin, in the order of :meth:`plugins`.
 
         :returns: The members.
         :rtype: list[SAMKinds]
         """
-        return [
-            cls.STATIC_PLUGIN,
-            cls.API_PLUGIN,
-            cls.SKILL_PLUGIN,
-            cls.SQL_PLUGIN,
-            cls.WEBSEARCH_PLUGIN,
-            cls.IMAGE_SEARCH_PLUGIN,
-            cls.FILE_LIBRARY_PLUGIN,
-        ]
+        kinds = [plugin.kind for plugin in cls.plugins()]
+        return kinds
+
+    @classmethod
+    def apps(cls) -> tuple[SAMApp, ...]:
+        """
+        Return the apps of SAM: the families of kinds that make up one feature, in alphabetical order.
+
+        Every kind belongs to one app. Most apps have one kind, which names the app. An app with several
+        has the kinds that only make sense together, e.g. the Connection app's ApiConnection and
+        SqlConnection, or the LLMTool app's plugins. The Smarter platform turns each app on or off as a
+        whole, except Account, Prompt and SmarterAuthToken, which it can't run without.
+
+        .. code-block:: python
+
+            SAMKinds.app_of("SqlConnection").name  # "Connection"
+            [app.name for app in SAMKinds.apps()]  # ["Account", "Catalog", "Connection", ...]
+
+        :returns: One row for each app.
+        :rtype: tuple[SAMApp, ...]
+        """
+        plugins = tuple(cls.all_plugins())
+        connections = tuple(cls.all_connections())
+        return (
+            SAMApp("Account", (cls.ACCOUNT, cls.USER, cls.BUDGET)),
+            SAMApp("Catalog", (cls.CATALOG,)),
+            SAMApp("Connection", connections),
+            SAMApp("CustomDomain", (cls.CUSTOM_DOMAIN,)),
+            SAMApp("Guardrail", (cls.GUARDRAIL,)),
+            SAMApp("Interview", (cls.INTERVIEW,)),
+            SAMApp("LLMClient", (cls.LLM_CLIENT,)),
+            SAMApp("LLMHost", (cls.LLM_HOST, cls.LLM_HOST_COMPUTE)),
+            SAMApp("LLMTool", plugins),
+            SAMApp("MCPClient", (cls.MCP_CLIENT,)),
+            SAMApp("Orchestrator", (cls.ORCHESTRATOR,)),
+            SAMApp("Prompt", (cls.PROMPT,)),
+            SAMApp("Provider", (cls.PROVIDER,)),
+            SAMApp("Proxy", (cls.PROXY,)),
+            SAMApp("Secret", (cls.SECRET,)),
+            SAMApp("SmarterAuthToken", (cls.AUTH_TOKEN,)),
+            SAMApp("VectorSearch", (cls.VECTORSEARCH,)),
+            SAMApp("Vectorstore", (cls.VECTORSTORE,)),
+        )
+
+    @classmethod
+    def app_of(cls, kind: str | SAMKinds) -> SAMApp:
+        """
+        Return the app that a kind belongs to.
+
+        .. code-block:: python
+
+            SAMKinds.app_of(SAMKinds.LLM_HOST_COMPUTE).name  # "LLMHost"
+
+        :param kind: The kind, as a member or its value, in any case.
+        :type kind: str | SAMKinds
+        :returns: The kind's app.
+        :rtype: SAMApp
+        :raises SmarterTypesValueError: If it is not a kind.
+        """
+        value = kind.value if isinstance(kind, SAMKinds) else str(kind)
+        for app in cls.apps():
+            for app_kind in app.kinds:
+                if app_kind.value.lower() == value.lower():
+                    return app
+        raise SmarterTypesValueError(f"Invalid SAMKinds value: {kind!r}.")
+
+    @classmethod
+    def plugins(cls) -> tuple[SAMPlugin, ...]:
+        """
+        Return each kind of plugin, with the words that its manifests use for it.
+
+        A plugin manifest says what it is twice: its ``kind``, and its ``metadata.pluginClass``. Its
+        configuration is under a key of ``spec`` that depends on the kind, e.g. a SqlPlugin's is
+        ``spec.sqlData``:
+
+        .. code-block:: yaml
+
+            kind: SqlPlugin
+            metadata:
+              pluginClass: sql
+            spec:
+              sqlData: ...
+
+        .. code-block:: python
+
+            for plugin in SAMKinds.plugins():
+                print(plugin.kind.value, plugin.plugin_class.value, plugin.data_key)
+            # Plugin static data
+            # ApiPlugin api apiData
+            # ...
+
+        :returns: One row for each kind of plugin.
+        :rtype: tuple[SAMPlugin, ...]
+        """
+        return (
+            SAMPlugin(cls.STATIC_PLUGIN, SAMPluginClasses.STATIC, "data"),
+            SAMPlugin(cls.API_PLUGIN, SAMPluginClasses.API, "apiData"),
+            SAMPlugin(cls.SKILL_PLUGIN, SAMPluginClasses.SKILL, "skillData"),
+            SAMPlugin(cls.SQL_PLUGIN, SAMPluginClasses.SQL, "sqlData"),
+            SAMPlugin(cls.WEBSEARCH_PLUGIN, SAMPluginClasses.WEBSEARCH, "websearchData"),
+            SAMPlugin(cls.IMAGE_SEARCH_PLUGIN, SAMPluginClasses.IMAGE_SEARCH, "imageSearchData"),
+            SAMPlugin(cls.FILE_LIBRARY_PLUGIN, SAMPluginClasses.FILE_LIBRARY, "fileLibraryData"),
+        )
+
+    @classmethod
+    def plugin(cls, kind: str | SAMKinds) -> SAMPlugin:
+        """
+        Return the row of :meth:`plugins` of a kind of plugin.
+
+        .. code-block:: python
+
+            SAMKinds.plugin("SqlPlugin").plugin_class.value  # "sql"
+            SAMKinds.plugin(SAMKinds.STATIC_PLUGIN).data_key  # "data"
+
+        :param kind: The kind, as a member or its value, in any case.
+        :type kind: str | SAMKinds
+        :returns: The kind's row.
+        :rtype: SAMPlugin
+        :raises SmarterTypesValueError: If it is not a kind of plugin.
+        """
+        value = kind.value if isinstance(kind, SAMKinds) else str(kind)
+        for plugin in cls.plugins():
+            if plugin.kind.value.lower() == value.lower():
+                return plugin
+        raise SmarterTypesValueError(f"Not a kind of plugin: {kind!r}.")
+
+    @classmethod
+    def plugin_of_class(cls, plugin_class: str | SAMPluginClasses) -> SAMPlugin:
+        """
+        Return the row of :meth:`plugins` of a plugin class, the value of a manifest's ``metadata.pluginClass``.
+
+        .. code-block:: python
+
+            SAMKinds.plugin_of_class("sql").kind  # SAMKinds.SQL_PLUGIN
+
+        :param plugin_class: The plugin class, as a member or its value, in any case.
+        :type plugin_class: str | SAMPluginClasses
+        :returns: The plugin class's row.
+        :rtype: SAMPlugin
+        :raises SmarterTypesValueError: If it is not a plugin class.
+        """
+        value = plugin_class.value if isinstance(plugin_class, SAMPluginClasses) else str(plugin_class)
+        for plugin in cls.plugins():
+            if plugin.plugin_class.value == value.lower():
+                return plugin
+        raise SmarterTypesValueError(f"Not a plugin class: {plugin_class!r}.")
 
     @classmethod
     def all_connections(cls) -> list[SAMKinds]:
@@ -334,4 +472,82 @@ class SAMKinds(SmarterEnumAbstract):
         return order.index(value) if value in order else len(order)
 
 
-__all__ = ["SAMKinds"]
+class SAMPluginClasses(SmarterEnumAbstract):
+    """
+    The classes of plugin: the values of a plugin manifest's ``metadata.pluginClass``.
+
+    Each kind of plugin has one class, and :meth:`SAMKinds.plugins` pairs them.
+
+    .. code-block:: python
+
+        from smarter_types import SAMPluginClasses
+
+        SAMPluginClasses.FILE_LIBRARY.value  # "filelibrary"
+    """
+
+    STATIC = "static"
+    """A :attr:`SAMKinds.STATIC_PLUGIN`."""
+
+    API = "api"
+    """An :attr:`SAMKinds.API_PLUGIN`."""
+
+    SKILL = "skill"
+    """A :attr:`SAMKinds.SKILL_PLUGIN`."""
+
+    SQL = "sql"
+    """A :attr:`SAMKinds.SQL_PLUGIN`."""
+
+    WEBSEARCH = "websearch"
+    """A :attr:`SAMKinds.WEBSEARCH_PLUGIN`."""
+
+    IMAGE_SEARCH = "imagesearch"
+    """An :attr:`SAMKinds.IMAGE_SEARCH_PLUGIN`."""
+
+    FILE_LIBRARY = "filelibrary"
+    """A :attr:`SAMKinds.FILE_LIBRARY_PLUGIN`."""
+
+    @classmethod
+    def choices(cls) -> list[tuple[str, str]]:
+        """
+        Return the plugin classes as Django model field ``choices``: each class's value, twice.
+
+        :returns: The choices, in the order of :meth:`SAMKinds.plugins`.
+        :rtype: list[tuple[str, str]]
+        """
+        choices = []
+        for plugin in SAMKinds.plugins():
+            value = plugin.plugin_class.value
+            choices.append((value, value))
+        return choices
+
+
+class SAMPlugin(NamedTuple):
+    """A kind of plugin, and the words that its manifests use for it.
+
+    :meth:`SAMKinds.plugins` lists them.
+    """
+
+    kind: SAMKinds
+    """The manifest's ``kind``, e.g. :attr:`SAMKinds.SQL_PLUGIN`."""
+
+    plugin_class: SAMPluginClasses
+    """The manifest's ``metadata.pluginClass``, e.g. :attr:`SAMPluginClasses.SQL`."""
+
+    data_key: str
+    """The key of ``spec`` under which the manifest's configuration is, e.g. ``sqlData``."""
+
+
+class SAMApp(NamedTuple):
+    """A family of kinds that make up one feature.
+
+    :meth:`SAMKinds.apps` lists them.
+    """
+
+    name: str
+    """The app's name, in CamelCase, e.g. ``Connection``."""
+
+    kinds: tuple[SAMKinds, ...]
+    """The kinds that belong to the app, e.g. ``(SAMKinds.API_CONNECTION, SAMKinds.SQL_CONNECTION)``."""
+
+
+__all__ = ["SAMApp", "SAMKinds", "SAMPlugin", "SAMPluginClasses"]

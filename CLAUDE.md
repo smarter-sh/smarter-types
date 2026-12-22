@@ -47,7 +47,7 @@ work. This file holds only what applies to nearly every task.
 
 | Path                               | Contents                                                    |
 | ---------------------------------- | ----------------------------------------------------------- |
-| `src/smarter_types/kinds.py`       | `SAMKinds`: every SAM kind, and the apply order             |
+| `src/smarter_types/kinds.py`       | `SAMKinds`: every kind, its app, plugins, the apply order   |
 | `src/smarter_types/journal.py`     | The journal's things, cli commands and response keys        |
 | `src/smarter_types/enum.py`        | `SmarterEnumAbstract`, the enumerations' base class         |
 | `src/smarter_types/messages.py`    | Smarter's chat message types and roles (imports openai)     |
