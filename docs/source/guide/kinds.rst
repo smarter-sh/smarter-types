@@ -98,7 +98,8 @@ in it. A kind that isn't a SAM kind ranks last. Sort by it:
 
 ``sorted()`` is stable, so manifests of the same kind keep their order.
 Accounts come first, because everything belongs to one; Secrets come next,
-before everything that names a Secret, Users included; Catalogs come before the order Interviews that name them;
+before everything that names a Secret, Users included; Databases and FileStores come before the
+plugins that read them; Catalogs come before the order Interviews that name them;
 LLMClients come after the Plugins, Guardrails, MCPClients, Interviews and CustomDomains they name; and Budgets come last, because they can
 name nearly any kind of resource. The docstring of
 :meth:`~smarter_types.kinds.SAMKinds.apply_order` gives every kind's place,

@@ -200,6 +200,8 @@ def test_every_kind_has_a_place_in_the_order():
         ("Provider", "Vectorstore"),
         ("LLMHostCompute", "LLMHost"),
         ("SqlConnection", "SqlPlugin"),
+        ("Database", "SqlConnection"),
+        ("FileStore", "FileLibraryPlugin"),
         ("ApiConnection", "ApiPlugin"),
         ("Vectorstore", "Vectorsearch"),
         ("SqlPlugin", "LLMClient"),

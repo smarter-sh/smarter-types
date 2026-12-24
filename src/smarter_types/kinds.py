@@ -74,6 +74,13 @@ class SAMKinds(SmarterEnumAbstract):
     SQL_CONNECTION = "SqlConnection"
     """The address and credentials of a database, which SqlPlugins query."""
 
+    # storage
+    DATABASE = "Database"
+    """A database that the platform creates and keeps for an app: its limit, and how long it is kept."""
+
+    FILE_STORE = "FileStore"
+    """Private file storage that the platform creates and keeps for an app: its limit, and how long it is kept."""
+
     # account resources
     ACCOUNT = "Account"
     """An account: the owner of every other resource."""
@@ -231,6 +238,7 @@ class SAMKinds(SmarterEnumAbstract):
             SAMApp("Proxy", (cls.PROXY,)),
             SAMApp("Secret", (cls.SECRET,)),
             SAMApp("SmarterAuthToken", (cls.AUTH_TOKEN,)),
+            SAMApp("Storage", (cls.DATABASE, cls.FILE_STORE)),
             SAMApp("VectorSearch", (cls.VECTORSEARCH,)),
             SAMApp("Vectorstore", (cls.VECTORSTORE,)),
         )
@@ -386,6 +394,10 @@ class SAMKinds(SmarterEnumAbstract):
            ``spec.compute`` names one.
         #. **LLMHost**. A self-hosted model. ``spec.compute`` names an LLMHostCompute, and its
            ``tokenSecret`` and ``apiKeySecret`` name Secrets.
+        #. **Database**. A database that the platform keeps for an app. It names nothing, and a SqlPlugin's
+           ``spec.connection`` names the SqlConnection that applying it creates, so it comes before both.
+        #. **FileStore**. The files that the platform keeps for an app. It names nothing, but a
+           FileLibraryPlugin's ``source`` may name one, so it comes before the plugins.
         #. **SqlConnection**. ``password`` and ``proxyPassword`` name Secrets. SqlPlugins name it.
         #. **ApiConnection**. ``apiKey`` and ``proxyPassword`` name Secrets. ApiPlugins name it.
         #. **Guardrail**. ``spec.config.provider`` names the Provider that its semantic, moderation and
@@ -434,6 +446,8 @@ class SAMKinds(SmarterEnumAbstract):
             cls.PROXY.value,
             cls.LLM_HOST_COMPUTE.value,
             cls.LLM_HOST.value,
+            cls.DATABASE.value,
+            cls.FILE_STORE.value,
             cls.SQL_CONNECTION.value,
             cls.API_CONNECTION.value,
             cls.GUARDRAIL.value,
