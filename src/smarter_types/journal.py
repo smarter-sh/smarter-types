@@ -70,7 +70,9 @@ class SmarterJournalThings(SmarterEnumAbstract):
     BUDGET = SAMKinds.BUDGET.value
     CATALOG = SAMKinds.CATALOG.value
     CUSTOM_DOMAIN = SAMKinds.CUSTOM_DOMAIN.value
+    DATABASE = SAMKinds.DATABASE.value
     FILE_LIBRARY_PLUGIN = SAMKinds.FILE_LIBRARY_PLUGIN.value
+    FILE_STORE = SAMKinds.FILE_STORE.value
     GUARDRAIL = SAMKinds.GUARDRAIL.value
     IMAGE_SEARCH_PLUGIN = SAMKinds.IMAGE_SEARCH_PLUGIN.value
     INTERVIEW = SAMKinds.INTERVIEW.value
@@ -117,7 +119,9 @@ class SmarterJournalThings(SmarterEnumAbstract):
             (cls.BUDGET.value, cls.BUDGET.value),
             (cls.CATALOG.value, cls.CATALOG.value),
             (cls.CUSTOM_DOMAIN.value, cls.CUSTOM_DOMAIN.value),
+            (cls.DATABASE.value, cls.DATABASE.value),
             (cls.FILE_LIBRARY_PLUGIN.value, cls.FILE_LIBRARY_PLUGIN.value),
+            (cls.FILE_STORE.value, cls.FILE_STORE.value),
             (cls.GUARDRAIL.value, cls.GUARDRAIL.value),
             (cls.IMAGE_SEARCH_PLUGIN.value, cls.IMAGE_SEARCH_PLUGIN.value),
             (cls.INTERVIEW.value, cls.INTERVIEW.value),
