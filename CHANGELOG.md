@@ -1,3 +1,10 @@
+# [0.12.0](https://github.com/smarter-sh/smarter-types/compare/v0.11.0...v0.12.0) (2026-12-24)
+
+
+### Features
+
+* **kinds:** add the Database and FileStore kinds ([8ef851d](https://github.com/smarter-sh/smarter-types/commit/8ef851ddb759c07c87ce55d5fe380ad2f03b222a))
+
 # [0.11.0](https://github.com/smarter-sh/smarter-types/compare/v0.10.0...v0.11.0) (2026-12-22)
 
 
