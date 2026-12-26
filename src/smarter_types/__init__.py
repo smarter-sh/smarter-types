@@ -28,12 +28,13 @@ from .journal import (
     SmarterJournalCliCommands,
     SmarterJournalThings,
 )
-from .kinds import SAMApp, SAMKinds, SAMPlugin, SAMPluginClasses
+from .kinds import SAMApp, SAMDeprecation, SAMKinds, SAMPlugin, SAMPluginClasses
 
 __all__ = [
     "AnnotationOperator",
     "AnnotationRequirement",
     "SAMApp",
+    "SAMDeprecation",
     "SAMKinds",
     "SAMPlugin",
     "SAMPluginClasses",

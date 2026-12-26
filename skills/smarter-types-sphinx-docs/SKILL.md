@@ -111,7 +111,7 @@ One decision each, in Michael Nygard's format, in the format of Smarter's
 - `double backticks` for literals, settings and commands, and
   `.. code-block:: python` or `console` for examples. Console examples start
   with `$ ` (copybutton strips it).
-- The README, `index.rst`, the guide and `SAMKinds.apply_order()`'s docstring overlap.
+- The README, `index.rst`, the guide and the docstring of `apply_order_table()` overlap.
   When behavior changes, update all of them in the same change.
 
 ## Publishing

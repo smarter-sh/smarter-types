@@ -42,7 +42,7 @@ python3.10 -m venv /tmp/venv-py310
 
 ## Layout and conventions
 
-- One test module per source module: `kinds.py` is tested by
+- One test module per source module or package: `kinds/` is tested by
   `tests/test_kinds.py`, `journal.py` by `tests/test_journal.py`, and so on.
 - Plain pytest functions, parametrized where a table reads better, as the
   existing modules do.
@@ -61,11 +61,14 @@ python3.10 -m venv /tmp/venv-py310
   `SmarterJournalThings` value, and `ChatConfig` is the only thing that isn't),
   `test_values_are_unique`, and `test_plugins_and_connections`. Never make one
   of them pass by excluding the new kind.
-- **The apply order's dependencies.** `test_dependencies_come_first` asserts
-  each pair that must hold (Secret before SqlConnection, SqlConnection before
-  SqlPlugin, LLMClient before Prompt, ...), and `test_budget_is_last`. A kind
-  that names, or is named by, another kind adds its pairs here, so that a
-  reorder that breaks one fails with its name.
+- **The apply order's dependencies.** `test_apply_order_agrees_with_the_references`
+  checks the order against every field of `SAMKinds.all_references()`, and
+  `test_docstrings_agree_with_the_references` checks each docstring's **Refers to**
+  and **Referred to by** against it. A new kind adds its fields to the table, not
+  pairs to a test. `test_dependencies_come_first` keeps the pairs that must hold
+  whatever the table says, and `test_budget_is_last` the last place.
+- **Deprecated kinds.** `test_deprecated_kinds_are_removed_on_time` fails from a
+  kind's `removal_on`. Remove the kind, or ask for a later date.
 - **Values are promises.** Tests that look a member up by its literal value
   (`SAMKinds("Plugin") is SAMKinds.STATIC_PLUGIN`) protect manifests and stored
   journal rows. Don't update them to make a change pass: a change that breaks

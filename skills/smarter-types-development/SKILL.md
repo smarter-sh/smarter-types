@@ -16,7 +16,7 @@ existed, each defined its own copy, and the copies drifted.
 
 | Path                               | What lives there                                                             |
 | ---------------------------------- | ---------------------------------------------------------------------------- |
-| `src/smarter_types/kinds.py`       | `SAMKinds`: every SAM kind, `apply_order()`, `apply_rank()`, `plural()`      |
+| `src/smarter_types/kinds/`         | `SAMKinds`: every SAM kind, and a module for each table that it returns      |
 | `src/smarter_types/journal.py`     | `SmarterJournalThings`, `SmarterJournalCliCommands`, the response keys       |
 | `src/smarter_types/enum.py`        | `SmarterEnumAbstract`: `all()`, `list_all()`, slugs, `from_url()`            |
 | `src/smarter_types/messages.py`    | Smarter's chat message types and roles, on the openai package's types        |
@@ -129,19 +129,27 @@ how a change here lands there:
 
 ## Adding a SAM kind, end to end
 
-1. `kinds.py`: add the member to `SAMKinds`, in its group (plugins,
-   connections, account, prompt, provider, proxy, vectorstore), with a
-   docstring. Add it to its app in `apps()`, or add an app. A plugin also gets its
-   row in `plugins()`, with a new member of `SAMPluginClasses`; a connection
-   goes in `all_connections()`.
-2. `kinds.py`: give it a place in `apply_order()`, and a numbered entry in
-   that method's docstring saying what it names and what names it.
+1. In `src/smarter_types/kinds/`:
+   - `sam_kinds.py`: add the member to `SAMKinds`, in its group (plugins,
+     connections, account, prompt, provider, proxy, vectorstore), with a
+     docstring (`smarter-types-docstrings`). A connection also goes in
+     `all_connections()`.
+   - `links.py`: its page in `DOCS_PAGES`, and its docstring's first line in
+     `SUMMARIES`.
+   - `references.py`: every field of its `spec` that names another resource, and
+     the fields of other kinds that name it. Read the fields in the platform's
+     Pydantic model and broker, not in the prose.
+   - `apps.py`: its app, or a new one.
+   - `plugins.py`, for a plugin: its row, and a new member of `SAMPluginClasses`.
+2. `kinds/apply_order.py`: give it a place in the order, and a numbered entry in
+   the docstring above it saying what it names and what names it.
 3. `journal.py`: add it to `SmarterJournalThings`, its value taken from
    `SAMKinds`, and to `choices()` (the platform's journal model's choices: a
    change there is a migration in the platform).
 4. Tests: `test_every_kind_has_a_place_in_the_order` and
    `test_every_kind_is_a_thing` must pass without being edited to exclude it.
-   Add its pairs to `test_dependencies_come_first`, and its plural to
+   `all_references()` proves its place in the order and its docstring's
+   **Refers to** and **Referred to by**. Add its plural to
    `test_plural` if its last word pluralizes irregularly.
 5. Docs: `docs/source/guide/kinds.rst` if a group or the order's summary
    changes.

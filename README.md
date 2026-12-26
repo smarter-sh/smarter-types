@@ -19,6 +19,8 @@ from smarter_types import SAMKinds
 
 SAMKinds.str_to_kind("sqlplugin")         # "SqlPlugin"
 SAMKinds.plural(SAMKinds.API_CONNECTION)  # "ApiConnections"
+SAMKinds.SECRET.docs_url                  # its page on docs.smarter.sh. See schema_url and example_url too
+SAMKinds.SQL_PLUGIN.references            # the fields that name other resources. See referenced_by too
 
 # apply a set of manifests so that each resource comes after the ones it names.
 manifests = [{"kind": "SqlPlugin"}, {"kind": "SqlConnection"}, {"kind": "Secret"}]
@@ -103,6 +105,7 @@ workflow publishes its documentation to docs.smarter-types.smarter.sh.
 
 1. Add the member to `SAMKinds`, and give it a place in `apply_order()`: after
    every kind its manifests may name, and before every kind that may name it.
+   Its `spec` fields that name other resources go in `all_references()`.
    Add it to `SmarterJournalThings` too, with its value taken from `SAMKinds`.
 2. Release it, with a `feat` commit.
 3. Raise the minimum version of `smarter-types` in the platform and the SDK,
