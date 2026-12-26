@@ -52,6 +52,17 @@ SECRET = "Secret"
 """An encrypted value, such as a password or an api key, that other resources name."""
 ```
 
+A member of `SAMKinds` says more, because AI agents such as Smarter App Builder
+start their research there. Say what the kind is for, when to use another kind
+instead, and what surprises people, then end with the breadcrumbs that
+`test_every_kind_has_breadcrumbs` checks: `**Docs:**` (its docs.smarter.sh page,
+the same as its `docs_url`, from `DOCS_PAGES`),
+`**App:**`, `**Broker:**` (copy the path from `sam_brokers` in the platform app's
+`apps.py`), `**Refers to:**` and `**Referred to by:**` (the kinds of `references` and
+`referenced_by`, in their order). The first line is also the kind's `summary`, in
+`SUMMARIES`: one plain sentence, without markup. Take the facts from the kind's page
+and its `<kind>.schema.json`, never from memory.
+
 ## The apply order's docstring is its specification
 
 `SAMKinds.apply_order()`'s docstring lists every kind, in order, with what its

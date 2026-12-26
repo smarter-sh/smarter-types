@@ -23,6 +23,53 @@ vector stores. Its class methods read and group them:
 :meth:`~smarter_types.kinds.SAMKinds.plural` pluralizes only the final
 CamelCase word, so ``ApiConnection`` becomes ``ApiConnections``.
 
+The :doc:`reference </reference/kinds>` describes what each kind is for, and
+where to read on: its page on `docs.smarter.sh <https://docs.smarter.sh/smarter-resources.html>`__,
+the platform's modules that implement it, its JSON Schema and an example
+manifest, and the kinds that it refers to. Start there to choose the kinds of an
+application, and read their pages before writing a manifest.
+
+Each member has those links in code too:
+
+.. code-block:: python
+
+    SAMKinds.SECRET.docs_url      # https://docs.smarter.sh/smarter-resources/smarter-secret.html
+    SAMKinds.SECRET.docs_source   # docs/source/smarter-resources/smarter-secret.rst, in the platform's repository
+    SAMKinds.SECRET.schema_url    # the JSON Schema of its manifest, on GitHub
+    SAMKinds.SECRET.example_url   # a complete example manifest, on GitHub
+    SAMKinds.SECRET.summary       # what it is, in one sentence, e.g. for a menu or an AI agent's prompt
+
+References
+----------
+
+A manifest refers to other resources by name. Each kind lists the fields of its
+``spec`` that do, and the kinds that each field may name:
+
+.. code-block:: python
+
+    SAMKinds.SQL_PLUGIN.references["connection"]  # (SAMKinds.SQL_CONNECTION, SAMKinds.DATABASE)
+    SAMKinds.FILE_STORE.referenced_by             # (SAMKinds.FILE_LIBRARY_PLUGIN,)
+
+A field's path passes through lists without saying so:
+``config.harnesses.llmClientName`` is that field of each item of
+``config.harnesses``. :meth:`~smarter_types.kinds.SAMKinds.all_references` has the
+fields of every kind, so a program can check a project's manifests for a name
+that nothing declares, or draw how its resources depend on one another.
+
+Deprecated kinds
+----------------
+
+A kind that is to be removed says so for some time first. Its ``deprecation`` is
+a :class:`~smarter_types.kinds.SAMDeprecation`, and None for every other kind:
+
+.. code-block:: python
+
+    deprecation = SAMKinds.SECRET.deprecation
+    if deprecation:
+        print(f"Use {deprecation.replaced_by} instead, before {deprecation.removal_on}.")
+
+A deprecated kind works as before until it is removed.
+
 Apps
 ----
 
@@ -100,7 +147,7 @@ in it. A kind that isn't a SAM kind ranks last. Sort by it:
 Accounts come first, because everything belongs to one; Secrets come next,
 before everything that names a Secret, Users included; Databases and FileStores come before the
 plugins that read them; Catalogs come before the order Interviews that name them;
-LLMClients come after the Plugins, Guardrails, MCPClients, Interviews and CustomDomains they name; and Budgets come last, because they can
+LLMClients come after the Plugins, Guardrails, MCPClients, Interviews and CustomDomains they name; Proxies come after their Guardrails and CustomDomains; and Budgets come last, because they can
 name nearly any kind of resource. The docstring of
 :meth:`~smarter_types.kinds.SAMKinds.apply_order` gives every kind's place,
 and why.
@@ -110,7 +157,10 @@ Adding a kind
 
 A new kind is a member of ``SAMKinds`` **and** a deliberate place in
 ``apply_order()``: after every kind its manifests may name, and before every
-kind that may name it. The tests fail until both exist. A new kind of plugin
+kind that may name it. The tests check that place against ``all_references()``. Its docstring ends with the same breadcrumbs as the
+others': **Docs**, **App**, **Broker**, **Refers to** and **Referred to by**. Its page also goes in
+``DOCS_PAGES``, for ``docs_url`` and ``docs_source``, its docstring's first line in ``SUMMARIES``, and the fields
+that name other resources in ``SAMKinds.all_references()``. The tests fail until all of these exist. A new kind of plugin
 also needs its row in ``SAMKinds.plugins()``, with a new member of
 ``SAMPluginClasses``. Then:
 

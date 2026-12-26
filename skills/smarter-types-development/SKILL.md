@@ -131,7 +131,10 @@ how a change here lands there:
 
 1. `kinds.py`: add the member to `SAMKinds`, in its group (plugins,
    connections, account, prompt, provider, proxy, vectorstore), with a
-   docstring. Add it to its app in `apps()`, or add an app. A plugin also gets its
+   docstring (`smarter-types-docstrings`), its page to `DOCS_PAGES`, that docstring's first line to
+   `SUMMARIES`, and every field of its `spec` that names another resource to
+   `all_references()`, with the same for each kind that names it. Read the fields in
+   the platform's Pydantic model and broker, not in the prose. Add it to its app in `apps()`, or add an app. A plugin also gets its
    row in `plugins()`, with a new member of `SAMPluginClasses`; a connection
    goes in `all_connections()`.
 2. `kinds.py`: give it a place in `apply_order()`, and a numbered entry in
@@ -141,7 +144,8 @@ how a change here lands there:
    change there is a migration in the platform).
 4. Tests: `test_every_kind_has_a_place_in_the_order` and
    `test_every_kind_is_a_thing` must pass without being edited to exclude it.
-   Add its pairs to `test_dependencies_come_first`, and its plural to
+   `all_references()` proves its place in the order and its docstring's
+   **Refers to** and **Referred to by**. Add its plural to
    `test_plural` if its last word pluralizes irregularly.
 5. Docs: `docs/source/guide/kinds.rst` if a group or the order's summary
    changes.

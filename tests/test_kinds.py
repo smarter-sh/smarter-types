@@ -1,19 +1,169 @@
 """Test smarter_types.kinds: SAMKinds and the order in which manifests are applied."""
 
+import ast
+import datetime
+import inspect
+import re
+
 import pytest
 
 from smarter_types import (
     SAMApp,
+    SAMDeprecation,
     SAMKinds,
     SAMPlugin,
     SAMPluginClasses,
     SmarterTypesValueError,
 )
+from smarter_types.kinds import DOCS_PAGES, SUMMARIES
 
 
 def test_values_are_unique():
     """No two members share a value."""
     assert len(SAMKinds.all()) == len(set(SAMKinds.all())) == len(SAMKinds)
+
+
+def member_docstrings() -> dict[str, str]:
+    """Return the docstring below each member of SAMKinds, by the member's name, from the source code."""
+    class_def = ast.parse(inspect.getsource(SAMKinds)).body[0]
+    assert isinstance(class_def, ast.ClassDef)
+    docstrings = {}
+    for statement, following in zip(class_def.body, class_def.body[1:]):
+        if not isinstance(statement, ast.Assign) or not isinstance(following, ast.Expr):
+            continue
+        target = statement.targets[0]
+        if isinstance(target, ast.Name) and isinstance(following.value, ast.Constant):
+            docstrings[target.id] = str(following.value.value)
+    return docstrings
+
+
+def kinds_text(kinds, own_kind):
+    """The kinds as a docstring lists them, e.g. ``Provider, every kind of plugin, other LLMClients``."""
+    plugins = SAMKinds.all_plugins()
+    has_every_plugin = set(plugins) <= set(kinds)
+    words = []
+    for kind in kinds:
+        if kind is own_kind:
+            words.append(f"other {SAMKinds.plural(kind)}")
+        elif has_every_plugin and kind in plugins:
+            if kind is plugins[0]:
+                words.append("every kind of plugin")
+        else:
+            words.append(kind.value)
+    return ", ".join(words) or "nothing"
+
+
+def named_kinds(kind):
+    """The kinds that a kind may name, each once, in the order of its fields."""
+    return list(dict.fromkeys(named for kinds in kind.references.values() for named in kinds))
+
+
+@pytest.mark.parametrize("kind", list(SAMKinds))
+def test_docstrings_agree_with_the_references(kind):
+    """The kinds that a docstring refers to, and is referred to by, are those of all_references()."""
+    names = kinds_text(named_kinds(kind), kind)
+    if kind is SAMKinds.BUDGET:
+        names = "nearly every kind, so it is applied last"
+    named_by = kinds_text([other for other in kind.referenced_by if other is not SAMKinds.BUDGET], kind)
+    if kind.referenced_by == (SAMKinds.BUDGET,):
+        named_by = "only Budgets"
+    # a long list continues on an indented line.
+    docstring = re.sub(r"\s+", " ", member_docstrings()[kind.name])
+    assert docstring.rstrip().endswith(f"- **Refers to:** {names} - **Referred to by:** {named_by}")
+
+
+@pytest.mark.parametrize("kind", list(SAMKinds))
+def test_apply_order_agrees_with_the_references(kind):
+    """Each kind is applied after every other kind that its manifests may name."""
+    for path, kinds in kind.references.items():
+        for named in kinds:
+            if named is not kind:
+                assert SAMKinds.apply_rank(named) < SAMKinds.apply_rank(kind), f"{kind}.spec.{path} names {named}"
+
+
+def test_references():
+    """The fields that name other resources, by path, and the reverse.
+
+    Nobody can change the shared table.
+    """
+    assert SAMKinds.SQL_PLUGIN.references["connection"] == (SAMKinds.SQL_CONNECTION, SAMKinds.DATABASE)
+    assert SAMKinds.LLM_CLIENT.references["plugins"] == tuple(SAMKinds.all_plugins())
+    assert not SAMKinds.SECRET.references
+    assert SAMKinds.FILE_STORE.referenced_by == (SAMKinds.FILE_LIBRARY_PLUGIN,)
+    assert SAMKinds.LLM_CLIENT in SAMKinds.LLM_CLIENT.referenced_by
+    assert SAMKinds.BUDGET.referenced_by == ()
+    assert list(SAMKinds.all_references()) == list(SAMKinds)
+    with pytest.raises(TypeError):
+        SAMKinds.SECRET.references["x"] = ()
+
+
+@pytest.mark.parametrize("kind", list(SAMKinds))
+def test_summary(kind):
+    """A kind's summary is the first line of its docstring: one plain sentence."""
+    first_line = member_docstrings()[kind.name].split("\n\n")[0]
+    assert re.sub(r"\s+", " ", first_line) == kind.summary
+    assert kind.summary.endswith(".")
+    assert "`" not in kind.summary
+
+
+def test_every_kind_has_a_summary():
+    """The table has a row for each kind, and no other."""
+    assert set(SUMMARIES) == set(SAMKinds.all())
+
+
+def test_deprecation(monkeypatch):
+    """A deprecated kind says when, until when, and what replaces it.
+
+    It is still a kind.
+    """
+    assert SAMKinds.USER.deprecation is None
+    row = SAMDeprecation(datetime.date(2027, 1, 15), datetime.date(2028, 1, 15), SAMKinds.SECRET)
+    monkeypatch.setattr(SAMKinds, "deprecations", lambda: {SAMKinds.USER: row})
+    assert SAMKinds.USER.deprecation == row
+    assert SAMKinds.SECRET.deprecation is None
+    assert SAMKinds("User") is SAMKinds.USER
+
+
+def test_deprecated_kinds_are_removed_on_time():
+    """From a deprecated kind's removal date, this fails: remove the kind, or choose a later date."""
+    for kind, row in SAMKinds.deprecations().items():
+        assert row.deprecated_on < row.removal_on
+        assert row.replaced_by is not kind
+        assert row.replaced_by.deprecation is None
+        assert datetime.date.today() < row.removal_on, f"{kind} was to be removed on {row.removal_on}"
+
+
+@pytest.mark.parametrize("name", [kind.name for kind in SAMKinds])
+def test_every_kind_has_breadcrumbs(name):
+    """Each kind's docstring says where its documentation and its implementation are, and which kinds it refers to."""
+    docstring = member_docstrings()[name]
+    assert re.search(r"- \*\*Docs:\*\* https://docs\.smarter\.sh/smarter-resources/[\w/-]+\.html", docstring)
+    app = re.search(r"- \*\*App:\*\* ``(smarter\.apps\.(?:core|backoffice|frontoffice)\.\w+)``", docstring)
+    assert app is not None
+    assert f"- **Broker:** ``{app.group(1)}.manifest.brokers." in docstring
+    assert "- **Refers to:** " in docstring
+    assert "- **Referred to by:** " in docstring
+
+
+@pytest.mark.parametrize("kind", list(SAMKinds))
+def test_every_kind_has_links(kind):
+    """Each kind's links are in code, and its docstring gives the same documentation page."""
+    assert f"- **Docs:** {kind.docs_url}" in member_docstrings()[kind.name]
+    assert kind.schema_url.endswith(f"/contract/sam/{kind.value}.schema.json")
+    assert kind.example_url.endswith(f"/contract/sam/{kind.value}.example.json")
+
+
+def test_links():
+    """The links are whole urls, and are not members of the enumeration."""
+    folder = (
+        "https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam"
+    )
+    assert SAMKinds.SECRET.docs_url == "https://docs.smarter.sh/smarter-resources/smarter-secret.html"
+    assert SAMKinds.SECRET.docs_source == "docs/source/smarter-resources/smarter-secret.rst"
+    assert SAMKinds.STATIC_PLUGIN.docs_url == "https://docs.smarter.sh/smarter-resources/llmtool/plugin/static.html"
+    assert SAMKinds.STATIC_PLUGIN.schema_url == f"{folder}/Plugin.schema.json"
+    assert SAMKinds.STATIC_PLUGIN.example_url == f"{folder}/Plugin.example.json"
+    assert set(DOCS_PAGES) == set(SAMKinds.all())
 
 
 def test_lookup_by_value():
@@ -209,6 +359,7 @@ def test_every_kind_has_a_place_in_the_order():
         ("MCPClient", "LLMClient"),
         ("Guardrail", "LLMClient"),
         ("CustomDomain", "Proxy"),
+        ("Guardrail", "Proxy"),
         ("CustomDomain", "LLMClient"),
         ("Interview", "LLMClient"),
         ("Catalog", "Interview"),
