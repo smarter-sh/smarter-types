@@ -1,3 +1,10 @@
+# [0.13.0](https://github.com/smarter-sh/smarter-types/compare/v0.12.0...v0.13.0) (2026-12-26)
+
+
+### Features
+
+* **kinds:** add references, summaries, links and deprecation ([02def49](https://github.com/smarter-sh/smarter-types/commit/02def49ea11fe19d1229eaf6e62cae94b7dc76fc))
+
 # [0.12.0](https://github.com/smarter-sh/smarter-types/compare/v0.11.0...v0.12.0) (2026-12-24)
 
 
