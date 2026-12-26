@@ -106,7 +106,7 @@ four-bullet body has been rejected as "too brief".
 - Start with the problem or motivation: what was wrong or missing, and how it
   showed up.
 - Then area by area, a heading paragraph per area (e.g.
-  `Kinds (src/smarter_types/kinds.py):`), then one bullet per change, saying
+  `Kinds (src/smarter_types/kinds/):`), then one bullet per change, saying
   what changed and why, including alternatives you rejected.
 - Name files, classes, settings and commands precisely.
 - Cover the tests: what's new, and what they prove.

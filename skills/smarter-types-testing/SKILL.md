@@ -42,7 +42,7 @@ python3.10 -m venv /tmp/venv-py310
 
 ## Layout and conventions
 
-- One test module per source module: `kinds.py` is tested by
+- One test module per source module or package: `kinds/` is tested by
   `tests/test_kinds.py`, `journal.py` by `tests/test_journal.py`, and so on.
 - Plain pytest functions, parametrized where a table reads better, as the
   existing modules do.

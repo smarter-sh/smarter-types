@@ -1,152 +1,27 @@
 """
-The kinds of Smarter Application Manifest (SAM).
+The enumeration of every kind, :class:`SAMKinds`.
 
-:class:`SAMKinds` is the single definition of which kinds exist. The Smarter platform, its Python
-SDK and every other enumeration of kinds, such as
-:class:`~smarter_types.journal.SmarterJournalThings`, take their kinds from it.
-
-**How to read a kind's docstring.** It says what the kind is for, then ends with a list of five labels. These are
-:attr:`SAMKinds.API_PLUGIN`'s:
-
-- **Docs:** the kind's page on https://docs.smarter.sh/.
-- **App:** the Python package of the Smarter platform that implements the kind.
-- **Broker:** the class in that package that applies, describes and deletes resources of the kind.
-- **Refers to:** ApiConnection, Provider. The other kinds of resource that an ApiPlugin's manifest can point to. A
-  manifest points to a resource by writing its name in a field of ``spec``. The ApiPlugin below refers to an
-  ApiConnection, the one whose ``metadata.name`` is ``weather_api``:
-
-  .. code-block:: yaml
-
-      kind: ApiPlugin
-      metadata:
-        name: get_weather
-      spec:
-        connection: weather_api
-
-- **Referred to by:** LLMClient, Catalog. The reverse: the kinds whose manifests can point to an ApiPlugin. An
-  LLMClient does so by listing ``get_weather`` in its ``spec.plugins``.
-
-A resource must exist before another one can refer to it, so these two labels also decide the order in which manifests
-are applied. See :meth:`SAMKinds.apply_order`. :attr:`SAMKinds.references` gives the exact fields.
+Python requires all the members of an enumeration to be in one class, so the class is here whole. The tables that its
+methods return are in the other modules of this package.
 """
 
 from __future__ import annotations
 
-import datetime
 import functools
 import re
 from collections.abc import Mapping
-from types import MappingProxyType
-from typing import NamedTuple
 
 import inflection
 
-from .enum import SmarterEnumAbstract
-from .exceptions import SmarterTypesValueError
+from smarter_types.enum import SmarterEnumAbstract
+from smarter_types.exceptions import SmarterTypesValueError
 
-DOCS_URL = "https://docs.smarter.sh/smarter-resources"
-"""The folder of the platform's documentation site that has the kinds' pages."""
-
-DOCS_SOURCE = "docs/source/smarter-resources"
-"""The folder of the platform's repository that has the source of those pages."""
-
-CONTRACT_URL = (
-    "https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam"
-)
-"""The folder of the platform's repository that has the kinds' JSON Schemas and example manifests."""
-
-# each kind's page in DOCS_URL and DOCS_SOURCE, without its extension. A module constant, because a dict in an
-# Enum class would be a member.
-DOCS_PAGES: dict[str, str] = {
-    "Plugin": "llmtool/plugin/static",
-    "ApiPlugin": "llmtool/plugin/api",
-    "SkillPlugin": "llmtool/plugin/skill",
-    "SqlPlugin": "llmtool/plugin/sql",
-    "WebsearchPlugin": "llmtool/plugin/websearch",
-    "ImageSearchPlugin": "llmtool/plugin/image-search",
-    "FileLibraryPlugin": "llmtool/plugin/file-library",
-    "ApiConnection": "smarter-connection",
-    "SqlConnection": "smarter-connection",
-    "Database": "smarter-database",
-    "FileStore": "smarter-file-store",
-    "Account": "smarter-account",
-    "SmarterAuthToken": "smarter-authtoken",
-    "Budget": "smarter-budget",
-    "User": "smarter-account",
-    "Secret": "smarter-secret",
-    "Guardrail": "smarter-guardrail",
-    "Prompt": "smarter-prompt",
-    "LLMClient": "smarter-llmclient",
-    "CustomDomain": "smarter-custom-domain",
-    "Catalog": "smarter-catalog",
-    "Interview": "smarter-interview",
-    "LLMHost": "smarter-llmhost",
-    "LLMHostCompute": "smarter-llmhost",
-    "MCPClient": "smarter-mcpclient",
-    "Orchestrator": "smarter-orchestrator",
-    "Provider": "smarter-provider",
-    "Proxy": "smarter-proxy",
-    "Vectorsearch": "smarter-vectorsearch",
-    "Vectorstore": "smarter-vectorstore",
-}
-"""The documentation page of each kind, by the kind's value.
-
-Kinds of one family may share a page.
-"""
-
-SUMMARIES: dict[str, str] = {
-    "Plugin": "A tool that gives the LLM facts that are written in the manifest itself.",
-    "ApiPlugin": "A tool that calls a web api, through an ApiConnection, and gives the LLM its response.",
-    "SkillPlugin": (
-        "A tool that gives the LLM an Agent Skill: instructions for a task, which it loads when it needs them."
-    ),
-    "SqlPlugin": "A tool that queries a database, or changes its data, through a SqlConnection.",
-    "WebsearchPlugin": (
-        "A tool that searches the web and reads web pages, and gives the LLM their text with its sources."
-    ),
-    "ImageSearchPlugin": "A tool that searches the web for images, and gives the LLM their urls to show in the chat.",
-    "FileLibraryPlugin": (
-        "A tool that finds files, such as images, slides or documents, and shows or links them in the chat."
-    ),
-    "ApiConnection": "How to reach a web api: its root url, its credentials, and any network proxy.",
-    "SqlConnection": "How to reach a SQL database that exists already: its engine, address, login and pool.",
-    "Database": "A MariaDB database that the platform creates, backs up and keeps for one application.",
-    "FileStore": "A private folder that the platform creates and keeps for the text files that an application makes.",
-    "Account": (
-        "An organization, or a part of one, such as a company, a department or a course: the owner of its resources."
-    ),
-    "SmarterAuthToken": "A Smarter api key, with which a program calls the Smarter API, an LLMClient or a Proxy.",
-    "Budget": "Spending limits, in US dollars or tokens, that the platform enforces on the resources that it lists.",
-    "User": "A person who signs in to the platform, a member of one or more accounts.",
-    "Secret": (
-        "A credential, such as a password or an api key, that is stored encrypted, and that other resources name."
-    ),
-    "Guardrail": "A rule that inspects the text between people, an LLM and its tools, and acts on what it finds.",
-    "Prompt": "A chat session: one conversation with an LLMClient, and its history.",
-    "LLMClient": (
-        "An AI application that people or programs talk to: an LLM with its instructions, tools, rules and "
-        "chat window."
-    ),
-    "CustomDomain": "A domain name of your own, from which LLMClients and Proxies are served over https.",
-    "Catalog": "What a business sells: its items, the choices that each offers, and their exact prices.",
-    "Interview": "A structured conversation, whose steps, order and scoring Smarter controls rather than the LLM.",
-    "LLMHost": "A model that you run yourself, on the platform's Kubernetes cluster, rather than at an LLM provider.",
-    "LLMHostCompute": "A kind of node, with or without GPUs, and its node group, that LLMHosts run on.",
-    "MCPClient": "A connection to one remote MCP server, whose tools an LLMClient offers to its LLM.",
-    "Orchestrator": "Several LLMClients that work together on one objective, by a declared strategy.",
-    "Provider": (
-        "An LLM provider's api, e.g. OpenAI's or Anthropic's: its address, and the Secret that holds its api key."
-    ),
-    "Proxy": "A governed route to an LLM provider's own api, for applications that Smarter doesn't run.",
-    "Vectorsearch": (
-        "A tool that searches a Vectorstore's documents by meaning, and gives the LLM the passages that it finds."
-    ),
-    "Vectorstore": "A vector database of your documents, so that an LLM can answer from them.",
-}
-"""What each kind is, in one sentence, by the kind's value.
-
-It is also the first line of the member's docstring, which Python doesn't keep at run time.
-"""
+from .apply_order import apply_order_table
+from .apps import SAMApp, apps_table
+from .deprecations import SAMDeprecation, deprecations_table
+from .links import CONTRACT_URL, DOCS_PAGES, DOCS_SOURCE, DOCS_URL, SUMMARIES
+from .plugins import SAMPlugin, SAMPluginClasses, plugins_table
+from .references import references_table
 
 
 class SAMKinds(SmarterEnumAbstract):
@@ -978,29 +853,7 @@ class SAMKinds(SmarterEnumAbstract):
         :returns: One row for each app.
         :rtype: tuple[SAMApp, ...]
         """
-        plugins = tuple(cls.all_plugins())
-        connections = tuple(cls.all_connections())
-        return (
-            SAMApp("Account", (cls.ACCOUNT, cls.USER, cls.BUDGET)),
-            SAMApp("Catalog", (cls.CATALOG,)),
-            SAMApp("Connection", connections),
-            SAMApp("CustomDomain", (cls.CUSTOM_DOMAIN,)),
-            SAMApp("Guardrail", (cls.GUARDRAIL,)),
-            SAMApp("Interview", (cls.INTERVIEW,)),
-            SAMApp("LLMClient", (cls.LLM_CLIENT,)),
-            SAMApp("LLMHost", (cls.LLM_HOST, cls.LLM_HOST_COMPUTE)),
-            SAMApp("LLMTool", plugins),
-            SAMApp("MCPClient", (cls.MCP_CLIENT,)),
-            SAMApp("Orchestrator", (cls.ORCHESTRATOR,)),
-            SAMApp("Prompt", (cls.PROMPT,)),
-            SAMApp("Provider", (cls.PROVIDER,)),
-            SAMApp("Proxy", (cls.PROXY,)),
-            SAMApp("Secret", (cls.SECRET,)),
-            SAMApp("SmarterAuthToken", (cls.AUTH_TOKEN,)),
-            SAMApp("Storage", (cls.DATABASE, cls.FILE_STORE)),
-            SAMApp("VectorSearch", (cls.VECTORSEARCH,)),
-            SAMApp("Vectorstore", (cls.VECTORSTORE,)),
-        )
+        return apps_table(cls)
 
     @classmethod
     def app_of(cls, kind: str | SAMKinds) -> SAMApp:
@@ -1053,15 +906,7 @@ class SAMKinds(SmarterEnumAbstract):
         :returns: One row for each kind of plugin.
         :rtype: tuple[SAMPlugin, ...]
         """
-        return (
-            SAMPlugin(cls.STATIC_PLUGIN, SAMPluginClasses.STATIC, "data"),
-            SAMPlugin(cls.API_PLUGIN, SAMPluginClasses.API, "apiData"),
-            SAMPlugin(cls.SKILL_PLUGIN, SAMPluginClasses.SKILL, "skillData"),
-            SAMPlugin(cls.SQL_PLUGIN, SAMPluginClasses.SQL, "sqlData"),
-            SAMPlugin(cls.WEBSEARCH_PLUGIN, SAMPluginClasses.WEBSEARCH, "websearchData"),
-            SAMPlugin(cls.IMAGE_SEARCH_PLUGIN, SAMPluginClasses.IMAGE_SEARCH, "imageSearchData"),
-            SAMPlugin(cls.FILE_LIBRARY_PLUGIN, SAMPluginClasses.FILE_LIBRARY, "fileLibraryData"),
-        )
+        return plugins_table(cls)
 
     @classmethod
     def plugin(cls, kind: str | SAMKinds) -> SAMPlugin:
@@ -1121,100 +966,7 @@ class SAMKinds(SmarterEnumAbstract):
         :returns: Each kind's fields, read-only, in the order in which the kinds are defined.
         :rtype: Mapping[SAMKinds, Mapping[str, tuple[SAMKinds, ...]]]
         """
-        account = (cls.ACCOUNT,)
-        custom_domain = (cls.CUSTOM_DOMAIN,)
-        guardrail = (cls.GUARDRAIL,)
-        llm_client = (cls.LLM_CLIENT,)
-        provider = (cls.PROVIDER,)
-        secret = (cls.SECRET,)
-        user = (cls.USER,)
-        plugins = tuple(cls.all_plugins())
-        connections = tuple(cls.all_connections())
-        references: dict[SAMKinds, dict[str, tuple[SAMKinds, ...]]] = {
-            cls.STATIC_PLUGIN: {"prompt.provider": provider},
-            cls.API_PLUGIN: {"connection": (cls.API_CONNECTION,), "prompt.provider": provider},
-            cls.SKILL_PLUGIN: {"prompt.provider": provider},
-            # the platform makes a SqlConnection of the same name for each Database, so the name may be of either.
-            cls.SQL_PLUGIN: {"connection": (cls.SQL_CONNECTION, cls.DATABASE), "prompt.provider": provider},
-            cls.WEBSEARCH_PLUGIN: {"websearchData.search.apiKey": secret, "prompt.provider": provider},
-            cls.IMAGE_SEARCH_PLUGIN: {"imageSearchData.apiKey": secret, "prompt.provider": provider},
-            cls.FILE_LIBRARY_PLUGIN: {
-                "fileLibraryData.source.fileStore.name": (cls.FILE_STORE,),
-                "fileLibraryData.source.dropbox.clientSecret": secret,
-                "fileLibraryData.source.oneDrive.clientSecret": secret,
-                "fileLibraryData.source.googleDrive.serviceAccountKey": secret,
-                "fileLibraryData.source.s3.cloudfront.privateKey": secret,
-                "prompt.provider": provider,
-            },
-            cls.API_CONNECTION: {"connection.apiKey": secret, "connection.proxyPassword": secret},
-            # sslKey isn't here: it is the key itself, not the name of a Secret.
-            cls.SQL_CONNECTION: {"connection.password": secret, "connection.proxyPassword": secret},
-            cls.ACCOUNT: {"config.parent": account, "config.shareScope": account},
-            cls.AUTH_TOKEN: {"config.username": user},
-            cls.BUDGET: {
-                "resources.accountNumber": account,
-                # each item's own kind says which of these its name is of.
-                "resources.name": (
-                    cls.ACCOUNT,
-                    cls.USER,
-                    cls.AUTH_TOKEN,
-                    *connections,
-                    *plugins,
-                    cls.LLM_CLIENT,
-                    cls.LLM_HOST,
-                    cls.LLM_HOST_COMPUTE,
-                    cls.MCP_CLIENT,
-                    cls.ORCHESTRATOR,
-                    cls.PROVIDER,
-                    cls.PROXY,
-                    cls.VECTORSEARCH,
-                ),
-            },
-            cls.USER: {"accounts.accountNumber": account, "config.passwordSecret": secret},
-            cls.GUARDRAIL: {"config.provider": provider},
-            cls.PROMPT: {"llmclient": llm_client},
-            cls.LLM_CLIENT: {
-                "config.prompt.provider": provider,
-                "config.experiment.variants.prompt.provider": provider,
-                "config.media.images.provider": provider,
-                "config.media.speech.provider": provider,
-                "config.media.transcription.provider": provider,
-                "config.prompt.customDomain.domain_name": custom_domain,
-                "config.interview": (cls.INTERVIEW,),
-                "config.agents.llmClients.name": llm_client,
-                "config.agents.llmClients.accountNumber": account,
-                "plugins": plugins,
-                "mcpClients": (cls.MCP_CLIENT,),
-                "vectorsearches": (cls.VECTORSEARCH,),
-                "guardrails": guardrail,
-                "apiKey": (cls.AUTH_TOKEN,),
-                "config.authentication.secret": secret,
-                "config.approval.approvers": user,
-            },
-            cls.CATALOG: {"source.plugin": plugins, "source.mcpClient": (cls.MCP_CLIENT,)},
-            cls.INTERVIEW: {"order.catalog": (cls.CATALOG,)},
-            cls.LLM_HOST: {
-                "compute": (cls.LLM_HOST_COMPUTE,),
-                "model.tokenSecret": secret,
-                "network.apiKeySecret": secret,
-            },
-            cls.MCP_CLIENT: {"config.credentials": secret, "config.oauth.clientSecret": secret},
-            cls.ORCHESTRATOR: {
-                "config.harnesses.llmClientName": llm_client,
-                "config.harnesses.accountNumber": account,
-            },
-            cls.PROVIDER: {"provider.api_key": secret},
-            cls.PROXY: {
-                "provider": provider,
-                "apiKey": secret,
-                "customDomain": custom_domain,
-                "guardrails": guardrail,
-            },
-            cls.VECTORSEARCH: {"config.vectorstore_name": (cls.VECTORSTORE,), "config.auth_secret_name": secret},
-            cls.VECTORSTORE: {"connection": (cls.API_CONNECTION,), "embeddings.provider": provider},
-        }
-        # MappingProxyType is a read-only view of a dict. The table is shared, so nobody may change it.
-        return MappingProxyType({kind: MappingProxyType(references.get(kind, {})) for kind in cls})
+        return references_table(cls)
 
     @classmethod
     @functools.cache
@@ -1222,26 +974,13 @@ class SAMKinds(SmarterEnumAbstract):
         """
         Return the deprecated kinds.
 
-        There are none today.
-
-        To deprecate a kind, add its replacement first, then a row here, e.g. of a kind ``OLD``:
-
-        .. code-block:: python
-
-            cls.OLD: SAMDeprecation(
-                deprecated_on=datetime.date(2027, 1, 15),
-                removal_on=datetime.date(2028, 1, 15),
-                replaced_by=cls.NEW,
-            )
-
-        A deprecated kind keeps its value and its behavior, so deprecating one breaks nothing. Removing it does. The
-        tests fail from ``removal_on``, as the reminder to remove it, or to choose a later date.
+        There are none today. ``smarter_types/kinds/deprecations.py`` holds the table, and says how to deprecate a
+        kind. A deprecated kind keeps its value and its behavior until it is removed.
 
         :returns: Each deprecated kind's deprecation, read-only.
         :rtype: Mapping[SAMKinds, SAMDeprecation]
         """
-        deprecations: dict[SAMKinds, SAMDeprecation] = {}
-        return MappingProxyType(deprecations)
+        return deprecations_table(cls)
 
     @classmethod
     def all_connections(cls) -> list[SAMKinds]:
@@ -1267,63 +1006,8 @@ class SAMKinds(SmarterEnumAbstract):
         is that order, for every kind. It is part of the definition of SAM: a new kind needs a deliberate
         place in it, and the tests fail until it has one.
 
-        The order, kind by kind, and why:
-
-        #. **Account**. Every other resource belongs to an account, so the account comes first. It
-           names nothing.
-        #. **Secret**. A Secret holds a password or an api key, and names nothing: it belongs to the user
-           who applies it, not to a User that the manifests declare. Nearly everything after it may name a
-           Secret: Users (``spec.config.passwordSecret``), Providers, Proxies, LLMHosts, Connections,
-           MCPClients, Vectorsearches and the search plugins. So it comes before all of them.
-        #. **User**. A user is a member of the accounts that ``spec.accounts`` lists, and its
-           ``spec.config.passwordSecret`` names a Secret.
-        #. **SmarterAuthToken**. An api key's ``spec.config.username`` names its User. It comes before the
-           LLMClients, whose ``spec.apiKey`` may name one.
-        #. **Provider**. An LLM provider names the Secret that holds its api key. LLMClients,
-           Guardrails, Proxies and Vectorstores name a Provider, so it comes before them.
-        #. **CustomDomain**. A domain that serves Proxies and LLMClients. It names nothing, but a
-           Proxy's ``spec.customDomain`` and an LLMClient's ``customDomain`` name it, so it comes
-           before them.
-        #. **LLMHostCompute**. A kind of node, and its node group. It names nothing, but an LLMHost's
-           ``spec.compute`` names one.
-        #. **LLMHost**. A self-hosted model. ``spec.compute`` names an LLMHostCompute, and its
-           ``tokenSecret`` and ``apiKeySecret`` name Secrets.
-        #. **Database**. A database that the platform keeps for an app. It names nothing, and a SqlPlugin's
-           ``spec.connection`` names the SqlConnection that applying it creates, so it comes before both.
-        #. **FileStore**. The files that the platform keeps for an app. It names nothing, but a
-           FileLibraryPlugin's ``source`` may name one, so it comes before the plugins.
-        #. **SqlConnection**. ``password`` and ``proxyPassword`` name Secrets. SqlPlugins name it.
-        #. **ApiConnection**. ``apiKey`` and ``proxyPassword`` name Secrets. ApiPlugins name it.
-        #. **Guardrail**. ``spec.config.provider`` names the Provider that its semantic, moderation and
-           llm_judge strategies call. LLMClients and Proxies name it in ``spec.guardrails``.
-        #. **Proxy**. ``spec.provider`` names a Provider, ``spec.apiKey`` a Secret,
-           ``spec.customDomain`` a CustomDomain, and ``spec.guardrails`` Guardrails.
-        #. **Vectorstore**. ``spec.embeddings.provider`` names the Provider of its embeddings, and
-           ``spec.connection`` the ApiConnection of a managed service.
-        #. **Vectorsearch**. ``vectorstore_name`` names a Vectorstore, so it comes after them, and
-           ``auth_secret_name`` names a Secret.
-        #. **MCPClient**. ``credentials`` names a Secret. LLMClients name it in ``spec.mcpClients``.
-        #. **The plugins: Plugin, SqlPlugin, ApiPlugin, SkillPlugin, WebsearchPlugin,
-           ImageSearchPlugin and FileLibraryPlugin**. A SqlPlugin's ``spec.connection`` names a
-           SqlConnection, an ApiPlugin's an ApiConnection, and a WebsearchPlugin's and an
-           ImageSearchPlugin's ``apiKey`` a Secret. A FileLibraryPlugin may name a FileStore or a
-           Secret, and any plugin's ``spec.prompt.provider`` names a Provider. All of them come
-           after the Connections and before the LLMClients, whose ``spec.plugins`` names them.
-        #. **Catalog**. What a business sells: its items, their options and their prices. Its
-           ``source`` may name a plugin or an MCPClient, so it comes after those, and an order Interview's
-           ``order.catalog`` names one, so it comes before them.
-        #. **Interview**. A survey, a quiz or an order. ``order.catalog`` names a Catalog, and an
-           LLMClient names the Interview that it holds, so it comes after the one and before the other.
-        #. **LLMClient**. It names the most kinds: a Provider, and its Plugins, Guardrails, MCPClients,
-           Interview, CustomDomain and SmarterAuthToken. It comes after all of them.
-        #. **Prompt**. A chat session, whose ``spec.llmclient`` names the LLMClient that it talks to.
-        #. **Orchestrator**. Each of ``spec.config.harnesses`` names an LLMClient, by ``llmClientName``.
-        #. **Budget**. Last, because ``spec.resources`` can name nearly any kind of resource: Accounts,
-           Users, Connections, LLMClients, LLMHosts, LLMHostComputes, MCPClients, Orchestrators,
-           Providers, Proxies, Vectorsearches and every kind of plugin. Applied any earlier, a Budget
-           could name a resource that doesn't exist yet.
-
-        :meth:`all_references` lists every one of these fields, and the tests check the order against it.
+        ``apply_order_table()``, in ``smarter_types/kinds/apply_order.py``, gives each kind's place and the reason for
+        it. The tests check the order against :meth:`all_references`.
 
         Kinds that name nothing in common (e.g. the plugins among themselves) may be applied in any
         order. :meth:`apply_rank` gives each kind's position, and a kind that is not listed, i.e. not a
@@ -1336,38 +1020,7 @@ class SAMKinds(SmarterEnumAbstract):
         :returns: The kinds' values, in the order in which to apply them.
         :rtype: tuple[str, ...]
         """
-        return (
-            cls.ACCOUNT.value,
-            cls.SECRET.value,
-            cls.USER.value,
-            cls.AUTH_TOKEN.value,
-            cls.PROVIDER.value,
-            cls.CUSTOM_DOMAIN.value,
-            cls.LLM_HOST_COMPUTE.value,
-            cls.LLM_HOST.value,
-            cls.DATABASE.value,
-            cls.FILE_STORE.value,
-            cls.SQL_CONNECTION.value,
-            cls.API_CONNECTION.value,
-            cls.GUARDRAIL.value,
-            cls.PROXY.value,
-            cls.VECTORSTORE.value,
-            cls.VECTORSEARCH.value,
-            cls.MCP_CLIENT.value,
-            cls.STATIC_PLUGIN.value,
-            cls.SQL_PLUGIN.value,
-            cls.API_PLUGIN.value,
-            cls.SKILL_PLUGIN.value,
-            cls.WEBSEARCH_PLUGIN.value,
-            cls.IMAGE_SEARCH_PLUGIN.value,
-            cls.FILE_LIBRARY_PLUGIN.value,
-            cls.CATALOG.value,
-            cls.INTERVIEW.value,
-            cls.LLM_CLIENT.value,
-            cls.PROMPT.value,
-            cls.ORCHESTRATOR.value,
-            cls.BUDGET.value,
-        )
+        return apply_order_table(cls)
 
     @classmethod
     def apply_rank(cls, kind: str | SAMKinds) -> int:
@@ -1390,98 +1043,4 @@ class SAMKinds(SmarterEnumAbstract):
         return order.index(value) if value in order else len(order)
 
 
-class SAMPluginClasses(SmarterEnumAbstract):
-    """
-    The classes of plugin: the values of a plugin manifest's ``metadata.pluginClass``.
-
-    Each kind of plugin has one class, and :meth:`SAMKinds.plugins` pairs them.
-
-    .. code-block:: python
-
-        from smarter_types import SAMPluginClasses
-
-        SAMPluginClasses.FILE_LIBRARY.value  # "filelibrary"
-    """
-
-    STATIC = "static"
-    """A :attr:`SAMKinds.STATIC_PLUGIN`."""
-
-    API = "api"
-    """An :attr:`SAMKinds.API_PLUGIN`."""
-
-    SKILL = "skill"
-    """A :attr:`SAMKinds.SKILL_PLUGIN`."""
-
-    SQL = "sql"
-    """A :attr:`SAMKinds.SQL_PLUGIN`."""
-
-    WEBSEARCH = "websearch"
-    """A :attr:`SAMKinds.WEBSEARCH_PLUGIN`."""
-
-    IMAGE_SEARCH = "imagesearch"
-    """An :attr:`SAMKinds.IMAGE_SEARCH_PLUGIN`."""
-
-    FILE_LIBRARY = "filelibrary"
-    """A :attr:`SAMKinds.FILE_LIBRARY_PLUGIN`."""
-
-    @classmethod
-    def choices(cls) -> list[tuple[str, str]]:
-        """
-        Return the plugin classes as Django model field ``choices``: each class's value, twice.
-
-        :returns: The choices, in the order of :meth:`SAMKinds.plugins`.
-        :rtype: list[tuple[str, str]]
-        """
-        choices = []
-        for plugin in SAMKinds.plugins():
-            value = plugin.plugin_class.value
-            choices.append((value, value))
-        return choices
-
-
-class SAMPlugin(NamedTuple):
-    """A kind of plugin, and the words that its manifests use for it.
-
-    :meth:`SAMKinds.plugins` lists them.
-    """
-
-    kind: SAMKinds
-    """The manifest's ``kind``, e.g. :attr:`SAMKinds.SQL_PLUGIN`."""
-
-    plugin_class: SAMPluginClasses
-    """The manifest's ``metadata.pluginClass``, e.g. :attr:`SAMPluginClasses.SQL`."""
-
-    data_key: str
-    """The key of ``spec`` under which the manifest's configuration is, e.g. ``sqlData``."""
-
-
-class SAMDeprecation(NamedTuple):
-    """The deprecation of a kind: it still works, but nobody maintains it, and it is to be removed.
-
-    :attr:`SAMKinds.deprecation` returns a kind's.
-    """
-
-    deprecated_on: datetime.date
-    """The day on which the kind was deprecated, and its maintenance stopped."""
-
-    removal_on: datetime.date
-    """The day from which the kind may be removed."""
-
-    replaced_by: SAMKinds
-    """The kind to use instead."""
-
-
-class SAMApp(NamedTuple):
-    """A family of kinds that make up one feature.
-
-    :meth:`SAMKinds.apps` lists them.
-    """
-
-    name: str
-    """The app's name, in CamelCase, e.g. ``Connection``."""
-
-    kinds: tuple[SAMKinds, ...]
-    """The kinds that belong to the app, e.g. ``(SAMKinds.API_CONNECTION, SAMKinds.SQL_CONNECTION)``."""
-
-
-__all__ = ["SAMApp", "SAMDeprecation", "SAMKinds", "SAMPlugin", "SAMPluginClasses"]
+__all__ = ["SAMKinds"]

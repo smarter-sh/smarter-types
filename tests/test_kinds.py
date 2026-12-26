@@ -15,7 +15,7 @@ from smarter_types import (
     SAMPluginClasses,
     SmarterTypesValueError,
 )
-from smarter_types.kinds import DOCS_PAGES, SUMMARIES
+from smarter_types.kinds.links import DOCS_PAGES, SUMMARIES
 
 
 def test_values_are_unique():

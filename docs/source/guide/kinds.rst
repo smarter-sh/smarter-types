@@ -149,7 +149,7 @@ before everything that names a Secret, Users included; Databases and FileStores 
 plugins that read them; Catalogs come before the order Interviews that name them;
 LLMClients come after the Plugins, Guardrails, MCPClients, Interviews and CustomDomains they name; Proxies come after their Guardrails and CustomDomains; and Budgets come last, because they can
 name nearly any kind of resource. The docstring of
-:meth:`~smarter_types.kinds.SAMKinds.apply_order` gives every kind's place,
+:func:`~smarter_types.kinds.apply_order.apply_order_table` gives every kind's place,
 and why.
 
 Adding a kind
@@ -160,7 +160,7 @@ A new kind is a member of ``SAMKinds`` **and** a deliberate place in
 kind that may name it. The tests check that place against ``all_references()``. Its docstring ends with the same breadcrumbs as the
 others': **Docs**, **App**, **Broker**, **Refers to** and **Referred to by**. Its page also goes in
 ``DOCS_PAGES``, for ``docs_url`` and ``docs_source``, its docstring's first line in ``SUMMARIES``, and the fields
-that name other resources in ``SAMKinds.all_references()``. The tests fail until all of these exist. A new kind of plugin
+that name other resources in ``references.py``. Each of these has a module in ``smarter_types/kinds/``. The tests fail until all of these exist. A new kind of plugin
 also needs its row in ``SAMKinds.plugins()``, with a new member of
 ``SAMPluginClasses``. Then:
 

@@ -65,7 +65,7 @@ and its `<kind>.schema.json`, never from memory.
 
 ## The apply order's docstring is its specification
 
-`SAMKinds.apply_order()`'s docstring lists every kind, in order, with what its
+The docstring of `apply_order_table()`, in `kinds/apply_order.py`, lists every kind, in order, with what its
 manifests name and what names it. A kind added to the tuple gets its numbered
 entry in the same edit, and a reorder changes both. Reviewers read the
 docstring to check the tuple.
