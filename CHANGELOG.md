@@ -1,3 +1,10 @@
+# [0.14.0](https://github.com/smarter-sh/smarter-types/compare/v0.13.0...v0.14.0) (2026-12-27)
+
+
+### Features
+
+* **kinds:** add StaticPlugin and AuthToken, deprecate their old names ([79fa4aa](https://github.com/smarter-sh/smarter-types/commit/79fa4aa0be150f00e1698be3e9efc1abfc33e107))
+
 # [0.13.0](https://github.com/smarter-sh/smarter-types/compare/v0.12.0...v0.13.0) (2026-12-26)
 
 
