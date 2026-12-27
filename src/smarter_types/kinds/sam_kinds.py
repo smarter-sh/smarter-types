@@ -30,8 +30,9 @@ class SAMKinds(SmarterEnumAbstract):
 
     Each value is the name of a kind of resource that a manifest declares, and that the platform
     validates, applies and routes to the kind's broker. The members' names are the kinds' names in
-    upper snake case, except that a static plugin's kind is ``Plugin``, and an api key's is
-    ``SmarterAuthToken``.
+    upper snake case. The two exceptions are deprecated: ``Plugin``, which is :attr:`STATIC_PLUGIN`, and
+    ``SmarterAuthToken``, which is :attr:`AUTH_TOKEN`. Until they are removed, the kinds that replace them,
+    ``StaticPlugin`` and ``AuthToken``, have the members :attr:`STATIC_PLUGIN_V2` and :attr:`AUTH_TOKEN_V2`.
 
     .. code-block:: python
 
@@ -100,7 +101,7 @@ class SAMKinds(SmarterEnumAbstract):
     - Lead a conversation through fixed steps, e.g. a quiz, a booking or an order: :attr:`INTERVIEW`, and
       :attr:`CATALOG` for what an order sells.
     - Coordinate several LLMClients: :attr:`ORCHESTRATOR`.
-    - Give the LLM facts: :attr:`STATIC_PLUGIN` for a few, :attr:`SQL_PLUGIN` for a database's,
+    - Give the LLM facts: :attr:`STATIC_PLUGIN_V2` for a few, :attr:`SQL_PLUGIN` for a database's,
       :attr:`API_PLUGIN` for a web api's, :attr:`VECTORSEARCH` and :attr:`VECTORSTORE` for those in documents,
       and :attr:`WEBSEARCH_PLUGIN` for the web's.
     - Give the LLM instructions for a task: :attr:`SKILL_PLUGIN`. Give it an MCP server's tools:
@@ -110,7 +111,7 @@ class SAMKinds(SmarterEnumAbstract):
     - Reach a system that exists already: :attr:`SQL_CONNECTION`, :attr:`API_CONNECTION`, with their
       credentials in a :attr:`SECRET`.
     - Control what goes in and out, and what it costs: :attr:`GUARDRAIL`, :attr:`BUDGET`, :attr:`PROXY`,
-      :attr:`AUTH_TOKEN`.
+      :attr:`AUTH_TOKEN_V2`.
     - Choose where models run: :attr:`PROVIDER`, :attr:`LLM_HOST`, :attr:`LLM_HOST_COMPUTE`.
 
     **Not everything is a kind.** Some capabilities have no manifest of their own, and are settings of an
@@ -123,7 +124,7 @@ class SAMKinds(SmarterEnumAbstract):
     """
 
     # plugins
-    STATIC_PLUGIN = "Plugin"
+    STATIC_PLUGIN_V2 = "StaticPlugin"
     """A tool that gives the LLM facts that are written in the manifest itself.
 
     The simplest kind of plugin: it needs no Connection, no credentials and no code. ``spec.data.staticData`` is
@@ -133,13 +134,31 @@ class SAMKinds(SmarterEnumAbstract):
 
     Every kind of plugin shares ``spec.selector`` and ``spec.prompt``. The selector's ``directive`` says when the
     tool is offered to the LLM: ``always``, or when a message matches one of its ``searchTerms`` (``search_terms``). The
-    schema also accepts ``llm``, but the platform doesn't act on it, and never offers such a plugin. The prompt adds
-    a system role, and a model's settings. Note that the kind is ``Plugin``, not ``StaticPlugin``.
+    prompt adds a system role, and a model's settings.
+
+    It replaces the kind ``Plugin``, :attr:`STATIC_PLUGIN`, whose member it takes over when that kind is removed.
 
     - **Docs:** https://docs.smarter.sh/smarter-resources/llmtool/plugin/static.html, and for plugins in general,
       https://docs.smarter.sh/smarter-resources/smarter-llmtool.html
     - **App:** ``smarter.apps.backoffice.llmtool``
     - **Broker:** ``smarter.apps.backoffice.llmtool.manifest.brokers.static_plugin.SAMStaticPluginBroker``
+    - **Refers to:** Provider
+    - **Referred to by:** LLMClient, Catalog
+    """
+
+    STATIC_PLUGIN = "Plugin"
+    """The former name of the kind StaticPlugin.
+
+    .. deprecated:: 0.14.0
+        Deprecated on 2027-01-01. Maintenance of this kind stops on that date, and it is planned to be removed on
+        2028-01-01. Use ``StaticPlugin``, :attr:`STATIC_PLUGIN_V2`, instead.
+
+    Both kinds declare the same resource, with the same manifest except for its ``kind``. A plugin that was applied as
+    a ``Plugin`` is described, listed and deleted as a ``StaticPlugin``, and the reverse.
+
+    - **Docs:** https://docs.smarter.sh/smarter-resources/llmtool/plugin/static.html
+    - **App:** ``smarter.apps.backoffice.llmtool``
+    - **Broker:** ``smarter.apps.backoffice.llmtool.manifest.brokers.plugin.SAMPluginBroker``
     - **Refers to:** Provider
     - **Referred to by:** LLMClient, Catalog
     """
@@ -337,7 +356,7 @@ class SAMKinds(SmarterEnumAbstract):
     - **Referred to by:** other Accounts, User, LLMClient, Orchestrator
     """
 
-    AUTH_TOKEN = "SmarterAuthToken"
+    AUTH_TOKEN_V2 = "AuthToken"
     """A Smarter api key, with which a program calls the Smarter API, an LLMClient or a Proxy.
 
     Each key belongs to a user, and is governed on its own: it can be scoped to one resource, limited to some networks,
@@ -345,9 +364,28 @@ class SAMKinds(SmarterEnumAbstract):
     issued. An LLMClient that names one in ``spec.apiKey`` requires it from its callers, and is public without one. This
     is not an LLM provider's key, which is a :attr:`SECRET`.
 
+    It replaces the kind ``SmarterAuthToken``, :attr:`AUTH_TOKEN`, whose member it takes over when that kind is removed.
+
     - **Docs:** https://docs.smarter.sh/smarter-resources/smarter-authtoken.html
     - **App:** ``smarter.apps.core.drf``
-    - **Broker:** ``smarter.apps.core.drf.manifest.brokers.auth_token.SAMSmarterAuthTokenBroker``
+    - **Broker:** ``smarter.apps.core.drf.manifest.brokers.auth_token.SAMAuthTokenBroker``
+    - **Refers to:** User
+    - **Referred to by:** LLMClient
+    """
+
+    AUTH_TOKEN = "SmarterAuthToken"
+    """The former name of the kind AuthToken.
+
+    .. deprecated:: 0.14.0
+        Deprecated on 2027-01-01. Maintenance of this kind stops on that date, and it is planned to be removed on
+        2028-01-01. Use ``AuthToken``, :attr:`AUTH_TOKEN_V2`, instead.
+
+    Both kinds declare the same resource, with the same manifest except for its ``kind``. Existing api keys work as
+    before, and are described, listed and revoked under either name.
+
+    - **Docs:** https://docs.smarter.sh/smarter-resources/smarter-authtoken.html
+    - **App:** ``smarter.apps.core.drf``
+    - **Broker:** ``smarter.apps.core.drf.manifest.brokers.smarter_auth_token.SAMSmarterAuthTokenBroker``
     - **Refers to:** User
     - **Referred to by:** LLMClient
     """
@@ -378,7 +416,7 @@ class SAMKinds(SmarterEnumAbstract):
     - **App:** ``smarter.apps.core.identity``, with its Django models in ``smarter.apps.core.account``
     - **Broker:** ``smarter.apps.core.identity.manifest.brokers.user.SAMUserBroker``
     - **Refers to:** Account, Secret
-    - **Referred to by:** SmarterAuthToken, LLMClient
+    - **Referred to by:** AuthToken, SmarterAuthToken, LLMClient
     """
 
     SECRET = "Secret"
@@ -451,7 +489,7 @@ class SAMKinds(SmarterEnumAbstract):
     - **App:** ``smarter.apps.frontoffice.llmclient``
     - **Broker:** ``smarter.apps.frontoffice.llmclient.manifest.brokers.llmclient.SAMLLMClientBroker``
     - **Refers to:** Provider, CustomDomain, Interview, other LLMClients, Account, every kind of plugin, MCPClient,
-      Vectorsearch, Guardrail, SmarterAuthToken, Secret, User
+      Vectorsearch, Guardrail, AuthToken, SmarterAuthToken, Secret, User
     - **Referred to by:** Prompt, other LLMClients, Orchestrator
     """
 
@@ -767,7 +805,7 @@ class SAMKinds(SmarterEnumAbstract):
 
         .. code-block:: python
 
-            deprecation = SAMKinds.SECRET.deprecation
+            deprecation = SAMKinds("Plugin").deprecation
             if deprecation:
                 print(f"Use {deprecation.replaced_by} instead, before {deprecation.removal_on}.")
 
@@ -843,7 +881,8 @@ class SAMKinds(SmarterEnumAbstract):
         Every kind belongs to one app. Most apps have one kind, which names the app. An app with several
         has the kinds that only make sense together, e.g. the Connection app's ApiConnection and
         SqlConnection, or the LLMTool app's plugins. The Smarter platform turns each app on or off as a
-        whole, except Account, Prompt and SmarterAuthToken, which it can't run without.
+        whole, except Account, Prompt and SmarterAuthToken, the app of the AuthToken kind, which it can't run
+        without.
 
         .. code-block:: python
 
@@ -899,9 +938,11 @@ class SAMKinds(SmarterEnumAbstract):
 
             for plugin in SAMKinds.plugins():
                 print(plugin.kind.value, plugin.plugin_class.value, plugin.data_key)
-            # Plugin static data
+            # StaticPlugin static data
             # ApiPlugin api apiData
             # ...
+
+        A deprecated kind has the same words as the kind that replaces it, and is listed last.
 
         :returns: One row for each kind of plugin.
         :rtype: tuple[SAMPlugin, ...]
@@ -916,7 +957,7 @@ class SAMKinds(SmarterEnumAbstract):
         .. code-block:: python
 
             SAMKinds.plugin("SqlPlugin").plugin_class.value  # "sql"
-            SAMKinds.plugin(SAMKinds.STATIC_PLUGIN).data_key  # "data"
+            SAMKinds.plugin(SAMKinds.STATIC_PLUGIN_V2).data_key  # "data"
 
         :param kind: The kind, as a member or its value, in any case.
         :type kind: str | SAMKinds
@@ -938,6 +979,8 @@ class SAMKinds(SmarterEnumAbstract):
         .. code-block:: python
 
             SAMKinds.plugin_of_class("sql").kind  # SAMKinds.SQL_PLUGIN
+
+        For the class ``static``, which two kinds have, it is the row of StaticPlugin, not of the deprecated Plugin.
 
         :param plugin_class: The plugin class, as a member or its value, in any case.
         :type plugin_class: str | SAMPluginClasses
@@ -974,8 +1017,9 @@ class SAMKinds(SmarterEnumAbstract):
         """
         Return the deprecated kinds.
 
-        There are none today. ``smarter_types/kinds/deprecations.py`` holds the table, and says how to deprecate a
-        kind. A deprecated kind keeps its value and its behavior until it is removed.
+        They are ``Plugin`` and ``SmarterAuthToken``, which ``StaticPlugin`` and ``AuthToken`` replace.
+        ``smarter_types/kinds/deprecations.py`` holds the table, and says how to deprecate a kind. A
+        deprecated kind keeps its value and its behavior until it is removed.
 
         :returns: Each deprecated kind's deprecation, read-only.
         :rtype: Mapping[SAMKinds, SAMDeprecation]

@@ -80,9 +80,9 @@ python3.10 -m venv /tmp/venv-py310
 
 ## Things that will bite you
 
-- **`SAMKinds("Plugin")` is `STATIC_PLUGIN`.** A static plugin's kind is
-  `Plugin`, not `StaticPlugin`; and `AUTH_TOKEN`'s value is
-  `SmarterAuthToken`. Read the values from the class, not from memory.
+- **`SAMKinds("Plugin")` is `STATIC_PLUGIN`, which is deprecated.** The kind
+  `StaticPlugin` is `STATIC_PLUGIN_V2`. Likewise `AUTH_TOKEN`'s value is
+  `SmarterAuthToken`, and `AuthToken` is `AUTH_TOKEN_V2`. Read the values from the class, not from memory.
 - **Enum aliases.** Two members with the same value make the second an alias,
   missing from iteration. A test that counts members catches it.
 - **Logger names** are module paths: `caplog` or

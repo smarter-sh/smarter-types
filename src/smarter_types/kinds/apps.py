@@ -49,7 +49,8 @@ def apps_table(kinds: type[SAMKinds]) -> tuple[SAMApp, ...]:
         SAMApp("Provider", (kinds.PROVIDER,)),
         SAMApp("Proxy", (kinds.PROXY,)),
         SAMApp("Secret", (kinds.SECRET,)),
-        SAMApp("SmarterAuthToken", (kinds.AUTH_TOKEN,)),
+        # the app keeps its name while both kinds exist, because the platform names its settings after it.
+        SAMApp("SmarterAuthToken", (kinds.AUTH_TOKEN_V2, kinds.AUTH_TOKEN)),
         SAMApp("Storage", (kinds.DATABASE, kinds.FILE_STORE)),
         SAMApp("VectorSearch", (kinds.VECTORSEARCH,)),
         SAMApp("Vectorstore", (kinds.VECTORSTORE,)),
