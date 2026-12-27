@@ -17,6 +17,7 @@ def test_every_kind_is_a_thing():
 def test_thing_lookup():
     """A thing is looked up by its value."""
     assert SmarterJournalThings("Plugin") is SmarterJournalThings.STATIC_PLUGIN
+    assert SmarterJournalThings("StaticPlugin") is SmarterJournalThings.STATIC_PLUGIN_V2
     assert SmarterJournalThings.MCPCLIENT.value == SAMKinds.MCP_CLIENT.value
 
 

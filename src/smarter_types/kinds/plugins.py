@@ -25,7 +25,7 @@ class SAMPluginClasses(SmarterEnumAbstract):
     """
 
     STATIC = "static"
-    """A :attr:`SAMKinds.STATIC_PLUGIN`."""
+    """A :attr:`SAMKinds.STATIC_PLUGIN_V2`, or the deprecated :attr:`SAMKinds.STATIC_PLUGIN`."""
 
     API = "api"
     """An :attr:`SAMKinds.API_PLUGIN`."""
@@ -74,7 +74,7 @@ class SAMPlugin(NamedTuple):
 
 def plugins_table(kinds: type[SAMKinds]) -> tuple[SAMPlugin, ...]:
     """
-    Return the rows of :meth:`SAMKinds.plugins`, in the order of :class:`SAMPluginClasses`.
+    Return the rows of :meth:`SAMKinds.plugins`, in the order of :class:`SAMPluginClasses`, deprecated kinds last.
 
     :param kinds: The :class:`~smarter_types.kinds.SAMKinds` class.
     :type kinds: type[SAMKinds]
@@ -82,13 +82,15 @@ def plugins_table(kinds: type[SAMKinds]) -> tuple[SAMPlugin, ...]:
     :rtype: tuple[SAMPlugin, ...]
     """
     return (
-        SAMPlugin(kinds.STATIC_PLUGIN, SAMPluginClasses.STATIC, "data"),
+        SAMPlugin(kinds.STATIC_PLUGIN_V2, SAMPluginClasses.STATIC, "data"),
         SAMPlugin(kinds.API_PLUGIN, SAMPluginClasses.API, "apiData"),
         SAMPlugin(kinds.SKILL_PLUGIN, SAMPluginClasses.SKILL, "skillData"),
         SAMPlugin(kinds.SQL_PLUGIN, SAMPluginClasses.SQL, "sqlData"),
         SAMPlugin(kinds.WEBSEARCH_PLUGIN, SAMPluginClasses.WEBSEARCH, "websearchData"),
         SAMPlugin(kinds.IMAGE_SEARCH_PLUGIN, SAMPluginClasses.IMAGE_SEARCH, "imageSearchData"),
         SAMPlugin(kinds.FILE_LIBRARY_PLUGIN, SAMPluginClasses.FILE_LIBRARY, "fileLibraryData"),
+        # deprecated. SAMKinds.plugin_of_class() returns the first row of a class, so this one follows StaticPlugin's.
+        SAMPlugin(kinds.STATIC_PLUGIN, SAMPluginClasses.STATIC, "data"),
     )
 
 

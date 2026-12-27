@@ -17,7 +17,7 @@ vector stores. Its class methods read and group them:
     SAMKinds.all()                          # every kind's value
     SAMKinds.str_to_kind("llmclient")       # "LLMClient"
     SAMKinds.plural("ApiConnection")        # "ApiConnections"
-    SAMKinds.all_plugins()                  # [SAMKinds.STATIC_PLUGIN, SAMKinds.API_PLUGIN, ...]
+    SAMKinds.all_plugins()                  # [SAMKinds.STATIC_PLUGIN_V2, SAMKinds.API_PLUGIN, ...]
     SAMKinds.all_connections()              # [SAMKinds.API_CONNECTION, SAMKinds.SQL_CONNECTION]
 
 :meth:`~smarter_types.kinds.SAMKinds.plural` pluralizes only the final
@@ -64,11 +64,23 @@ a :class:`~smarter_types.kinds.SAMDeprecation`, and None for every other kind:
 
 .. code-block:: python
 
-    deprecation = SAMKinds.SECRET.deprecation
+    deprecation = SAMKinds("Plugin").deprecation
     if deprecation:
         print(f"Use {deprecation.replaced_by} instead, before {deprecation.removal_on}.")
 
-A deprecated kind works as before until it is removed.
+A deprecated kind works as before until it is removed. Two kinds are deprecated, because their names
+don't follow from their members' names, as those of all other kinds do:
+
+=====================  ==============  =============  ===========
+Deprecated kind        Use instead     Deprecated on  Removal on
+=====================  ==============  =============  ===========
+``Plugin``             StaticPlugin    2027-01-01     2028-01-01
+``SmarterAuthToken``   AuthToken       2027-01-01     2028-01-01
+=====================  ==============  =============  ===========
+
+Each pair declares the same resource, and its manifests differ only in ``kind``. ``SAMKinds.STATIC_PLUGIN``
+and ``SAMKinds.AUTH_TOKEN`` keep their values until the removal, so the new kinds have the members
+``STATIC_PLUGIN_V2`` and ``AUTH_TOKEN_V2`` until then.
 
 Apps
 ----

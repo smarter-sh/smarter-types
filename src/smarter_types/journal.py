@@ -58,14 +58,15 @@ class SmarterJournalThings(SmarterEnumAbstract):
 
     .. code-block:: python
 
-        thing = SmarterJournalThings("Plugin")
-        assert thing == SmarterJournalThings.STATIC_PLUGIN
-        assert thing.value == SAMKinds.STATIC_PLUGIN.value
+        thing = SmarterJournalThings("SqlPlugin")
+        assert thing == SmarterJournalThings.SQL_PLUGIN
+        assert thing.value == SAMKinds.SQL_PLUGIN.value
     """
 
     ACCOUNT = SAMKinds.ACCOUNT.value
     API_PLUGIN = SAMKinds.API_PLUGIN.value
     AUTH_TOKEN = SAMKinds.AUTH_TOKEN.value
+    AUTH_TOKEN_V2 = SAMKinds.AUTH_TOKEN_V2.value
     API_CONNECTION = SAMKinds.API_CONNECTION.value
     BUDGET = SAMKinds.BUDGET.value
     CATALOG = SAMKinds.CATALOG.value
@@ -89,6 +90,7 @@ class SmarterJournalThings(SmarterEnumAbstract):
     SKILL_PLUGIN = SAMKinds.SKILL_PLUGIN.value
     SQL_PLUGIN = SAMKinds.SQL_PLUGIN.value
     STATIC_PLUGIN = SAMKinds.STATIC_PLUGIN.value
+    STATIC_PLUGIN_V2 = SAMKinds.STATIC_PLUGIN_V2.value
     USER = SAMKinds.USER.value
     VECTORSEARCH = SAMKinds.VECTORSEARCH.value
     VECTORSTORE = SAMKinds.VECTORSTORE.value
@@ -116,6 +118,7 @@ class SmarterJournalThings(SmarterEnumAbstract):
             (cls.API_CONNECTION.value, cls.API_CONNECTION.value),
             (cls.API_PLUGIN.value, cls.API_PLUGIN.value),
             (cls.AUTH_TOKEN.value, cls.AUTH_TOKEN.value),
+            (cls.AUTH_TOKEN_V2.value, cls.AUTH_TOKEN_V2.value),
             (cls.BUDGET.value, cls.BUDGET.value),
             (cls.CATALOG.value, cls.CATALOG.value),
             (cls.CUSTOM_DOMAIN.value, cls.CUSTOM_DOMAIN.value),
@@ -137,6 +140,7 @@ class SmarterJournalThings(SmarterEnumAbstract):
             (cls.SQL_CONNECTION.value, cls.SQL_CONNECTION.value),
             (cls.SQL_PLUGIN.value, cls.SQL_PLUGIN.value),
             (cls.STATIC_PLUGIN.value, cls.STATIC_PLUGIN.value),
+            (cls.STATIC_PLUGIN_V2.value, cls.STATIC_PLUGIN_V2.value),
             (cls.USER.value, cls.USER.value),
             (cls.VECTORSEARCH.value, cls.VECTORSEARCH.value),
             (cls.VECTORSTORE.value, cls.VECTORSTORE.value),

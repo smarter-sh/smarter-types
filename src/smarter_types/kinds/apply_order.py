@@ -23,8 +23,9 @@ def apply_order_table(kinds: type[SAMKinds]) -> tuple[str, ...]:
        MCPClients, Vectorsearches and the search plugins. So it comes before all of them.
     #. **User**. A user is a member of the accounts that ``spec.accounts`` lists, and its
        ``spec.config.passwordSecret`` names a Secret.
-    #. **SmarterAuthToken**. An api key's ``spec.config.username`` names its User. It comes before the
-       LLMClients, whose ``spec.apiKey`` may name one.
+    #. **AuthToken**, and its deprecated name **SmarterAuthToken**. An api key's
+       ``spec.config.username`` names its User. It comes before the LLMClients, whose ``spec.apiKey``
+       may name one.
     #. **Provider**. An LLM provider names the Secret that holds its api key. LLMClients,
        Guardrails, Proxies and Vectorstores name a Provider, so it comes before them.
     #. **CustomDomain**. A domain that serves Proxies and LLMClients. It names nothing, but a
@@ -49,8 +50,8 @@ def apply_order_table(kinds: type[SAMKinds]) -> tuple[str, ...]:
     #. **Vectorsearch**. ``vectorstore_name`` names a Vectorstore, so it comes after them, and
        ``auth_secret_name`` names a Secret.
     #. **MCPClient**. ``credentials`` names a Secret. LLMClients name it in ``spec.mcpClients``.
-    #. **The plugins: Plugin, SqlPlugin, ApiPlugin, SkillPlugin, WebsearchPlugin,
-       ImageSearchPlugin and FileLibraryPlugin**. A SqlPlugin's ``spec.connection`` names a
+    #. **The plugins: StaticPlugin, and its deprecated name Plugin, SqlPlugin, ApiPlugin, SkillPlugin,
+       WebsearchPlugin, ImageSearchPlugin and FileLibraryPlugin**. A SqlPlugin's ``spec.connection`` names a
        SqlConnection, an ApiPlugin's an ApiConnection, and a WebsearchPlugin's and an
        ImageSearchPlugin's ``apiKey`` a Secret. A FileLibraryPlugin may name a FileStore or a
        Secret, and any plugin's ``spec.prompt.provider`` names a Provider. All of them come
@@ -61,7 +62,7 @@ def apply_order_table(kinds: type[SAMKinds]) -> tuple[str, ...]:
     #. **Interview**. A survey, a quiz or an order. ``order.catalog`` names a Catalog, and an
        LLMClient names the Interview that it holds, so it comes after the one and before the other.
     #. **LLMClient**. It names the most kinds: a Provider, and its Plugins, Guardrails, MCPClients,
-       Interview, CustomDomain and SmarterAuthToken. It comes after all of them.
+       Interview, CustomDomain and AuthToken. It comes after all of them.
     #. **Prompt**. A chat session, whose ``spec.llmclient`` names the LLMClient that it talks to.
     #. **Orchestrator**. Each of ``spec.config.harnesses`` names an LLMClient, by ``llmClientName``.
     #. **Budget**. Last, because ``spec.resources`` can name nearly any kind of resource: Accounts,
@@ -81,6 +82,7 @@ def apply_order_table(kinds: type[SAMKinds]) -> tuple[str, ...]:
         kinds.ACCOUNT.value,
         kinds.SECRET.value,
         kinds.USER.value,
+        kinds.AUTH_TOKEN_V2.value,
         kinds.AUTH_TOKEN.value,
         kinds.PROVIDER.value,
         kinds.CUSTOM_DOMAIN.value,
@@ -95,6 +97,7 @@ def apply_order_table(kinds: type[SAMKinds]) -> tuple[str, ...]:
         kinds.VECTORSTORE.value,
         kinds.VECTORSEARCH.value,
         kinds.MCP_CLIENT.value,
+        kinds.STATIC_PLUGIN_V2.value,
         kinds.STATIC_PLUGIN.value,
         kinds.SQL_PLUGIN.value,
         kinds.API_PLUGIN.value,

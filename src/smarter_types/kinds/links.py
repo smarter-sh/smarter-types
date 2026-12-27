@@ -15,6 +15,7 @@ CONTRACT_URL = (
 
 # each kind's page in DOCS_URL and DOCS_SOURCE, without its extension.
 DOCS_PAGES: dict[str, str] = {
+    "StaticPlugin": "llmtool/plugin/static",
     "Plugin": "llmtool/plugin/static",
     "ApiPlugin": "llmtool/plugin/api",
     "SkillPlugin": "llmtool/plugin/skill",
@@ -27,6 +28,7 @@ DOCS_PAGES: dict[str, str] = {
     "Database": "smarter-database",
     "FileStore": "smarter-file-store",
     "Account": "smarter-account",
+    "AuthToken": "smarter-authtoken",
     "SmarterAuthToken": "smarter-authtoken",
     "Budget": "smarter-budget",
     "User": "smarter-account",
@@ -52,7 +54,8 @@ Kinds of one family may share a page.
 """
 
 SUMMARIES: dict[str, str] = {
-    "Plugin": "A tool that gives the LLM facts that are written in the manifest itself.",
+    "StaticPlugin": "A tool that gives the LLM facts that are written in the manifest itself.",
+    "Plugin": "The former name of the kind StaticPlugin.",
     "ApiPlugin": "A tool that calls a web api, through an ApiConnection, and gives the LLM its response.",
     "SkillPlugin": (
         "A tool that gives the LLM an Agent Skill: instructions for a task, which it loads when it needs them."
@@ -72,7 +75,8 @@ SUMMARIES: dict[str, str] = {
     "Account": (
         "An organization, or a part of one, such as a company, a department or a course: the owner of its resources."
     ),
-    "SmarterAuthToken": "A Smarter api key, with which a program calls the Smarter API, an LLMClient or a Proxy.",
+    "AuthToken": "A Smarter api key, with which a program calls the Smarter API, an LLMClient or a Proxy.",
+    "SmarterAuthToken": "The former name of the kind AuthToken.",
     "Budget": "Spending limits, in US dollars or tokens, that the platform enforces on the resources that it lists.",
     "User": "A person who signs in to the platform, a member of one or more accounts.",
     "Secret": (

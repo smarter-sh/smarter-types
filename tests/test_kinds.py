@@ -116,12 +116,34 @@ def test_deprecation(monkeypatch):
 
     It is still a kind.
     """
+    assert SAMKinds("Plugin").deprecation.replaced_by.value == "StaticPlugin"
+    assert SAMKinds("SmarterAuthToken").deprecation.replaced_by.value == "AuthToken"
     assert SAMKinds.USER.deprecation is None
     row = SAMDeprecation(datetime.date(2027, 1, 15), datetime.date(2028, 1, 15), SAMKinds.SECRET)
     monkeypatch.setattr(SAMKinds, "deprecations", lambda: {SAMKinds.USER: row})
     assert SAMKinds.USER.deprecation == row
     assert SAMKinds.SECRET.deprecation is None
     assert SAMKinds("User") is SAMKinds.USER
+
+
+def test_a_deprecated_kind_is_the_same_resource_as_its_replacement():
+    """The two names of a kind may refer to the same kinds, and be referred to, applied and documented alike."""
+    for kind, row in SAMKinds.deprecations().items():
+        new = row.replaced_by
+        assert kind.references == new.references
+        assert kind.referenced_by == new.referenced_by
+        assert kind.docs_url == new.docs_url
+        assert SAMKinds.app_of(kind) == SAMKinds.app_of(new)
+        assert SAMKinds.apply_rank(kind) == SAMKinds.apply_rank(new) + 1
+
+
+def test_every_kind_is_named_after_its_member():
+    """A kind's name is its member's in CamelCase, except for a deprecated kind, whose replacement has a _V2 member."""
+    for kind in SAMKinds:
+        if kind.deprecation:
+            continue
+        name = kind.name.removesuffix("_V2").replace("_", "")
+        assert kind.value.upper() == name
 
 
 def test_deprecated_kinds_are_removed_on_time():
@@ -170,7 +192,9 @@ def test_lookup_by_value():
     """A member is looked up by its value, and its str() is its value."""
     assert SAMKinds("Secret") is SAMKinds.SECRET
     assert SAMKinds("Plugin") is SAMKinds.STATIC_PLUGIN
+    assert SAMKinds("StaticPlugin") is SAMKinds.STATIC_PLUGIN_V2
     assert SAMKinds("SmarterAuthToken") is SAMKinds.AUTH_TOKEN
+    assert SAMKinds("AuthToken") is SAMKinds.AUTH_TOKEN_V2
     assert str(SAMKinds.LLM_CLIENT) == "LLMClient"
 
 
@@ -199,6 +223,7 @@ def test_str_to_kind_invalid():
         ("vectorsearch", "Vectorsearches"),
         ("LLMClient", "LLMClients"),
         ("Proxy", "Proxies"),
+        ("AuthToken", "AuthTokens"),
         ("SmarterAuthToken", "SmarterAuthTokens"),
     ],
 )
@@ -259,6 +284,7 @@ def test_every_kind_has_one_app():
         ("LLMHostCompute", "LLMHost"),
         ("FileLibraryPlugin", "LLMTool"),
         ("Budget", "Account"),
+        ("AuthToken", "SmarterAuthToken"),
         ("SmarterAuthToken", "SmarterAuthToken"),
         ("Vectorsearch", "VectorSearch"),
     ],
@@ -276,22 +302,23 @@ def test_app_of_invalid():
 
 
 def test_every_plugin_has_a_row():
-    """Every kind of plugin, and every plugin class, has one row of plugins()."""
+    """Every kind of plugin has one row of plugins(), and so has every plugin class, apart from deprecated kinds."""
     rows = SAMKinds.plugins()
     assert all(isinstance(row, SAMPlugin) for row in rows)
     kinds = [row.kind for row in rows]
     assert sorted(kind.value for kind in kinds) == sorted(kind for kind in SAMKinds.all() if kind.endswith("Plugin"))
     assert SAMKinds.all_plugins() == kinds
-    plugin_classes = [row.plugin_class for row in rows]
+    current_rows = [row for row in rows if row.kind.deprecation is None]
+    plugin_classes = [row.plugin_class for row in current_rows]
     assert sorted(plugin_class.value for plugin_class in plugin_classes) == sorted(SAMPluginClasses.all())
-    data_keys = [row.data_key for row in rows]
+    data_keys = [row.data_key for row in current_rows]
     assert len(set(data_keys)) == len(data_keys)
 
 
 @pytest.mark.parametrize(
     "kind, plugin_class, data_key",
     [
-        ("Plugin", "static", "data"),
+        ("StaticPlugin", "static", "data"),
         ("ApiPlugin", "api", "apiData"),
         ("SkillPlugin", "skill", "skillData"),
         ("SqlPlugin", "sql", "sqlData"),
@@ -311,6 +338,12 @@ def test_plugin(kind, plugin_class, data_key):
     assert SAMKinds.plugin_of_class(SAMPluginClasses(plugin_class)) == expected
 
 
+def test_deprecated_plugin():
+    """The deprecated kind Plugin has the words of StaticPlugin, whose class is found as a StaticPlugin."""
+    assert SAMKinds.plugin("Plugin") == SAMPlugin(SAMKinds.STATIC_PLUGIN, SAMPluginClasses.STATIC, "data")
+    assert SAMKinds.plugin_of_class("static").kind is SAMKinds.STATIC_PLUGIN_V2
+
+
 def test_plugin_invalid():
     """A kind that isn't a plugin, and a value that isn't a plugin class, have no row."""
     with pytest.raises(SmarterTypesValueError):
@@ -324,7 +357,10 @@ def test_plugin_invalid():
 def test_plugin_class_choices():
     """The plugin classes' choices are each value twice, in the order of plugins()."""
     choices = SAMPluginClasses.choices()
-    expected = [(row.plugin_class.value, row.plugin_class.value) for row in SAMKinds.plugins()]
+    expected = []
+    for row in SAMKinds.plugins():
+        if row.kind.deprecation is None:
+            expected.append((row.plugin_class.value, row.plugin_class.value))
     assert choices == expected
 
 
@@ -339,8 +375,8 @@ def test_every_kind_has_a_place_in_the_order():
         ("Account", "User"),
         ("Account", "Secret"),
         ("Secret", "User"),
-        ("User", "SmarterAuthToken"),
-        ("SmarterAuthToken", "LLMClient"),
+        ("User", "AuthToken"),
+        ("AuthToken", "LLMClient"),
         ("Secret", "Provider"),
         ("Secret", "SqlConnection"),
         ("Secret", "ApiConnection"),

@@ -30,7 +30,7 @@ class SAMDeprecation(NamedTuple):
 
 def deprecations_table(kinds: type[SAMKinds]) -> Mapping[SAMKinds, SAMDeprecation]:
     """
-    Return the table of :meth:`SAMKinds.deprecations`, which is empty today.
+    Return the table of :meth:`SAMKinds.deprecations`.
 
     To deprecate a kind, add its replacement first, then a row here, e.g. of a kind ``OLD``:
 
@@ -50,7 +50,12 @@ def deprecations_table(kinds: type[SAMKinds]) -> Mapping[SAMKinds, SAMDeprecatio
     :returns: Each deprecated kind's deprecation, read-only.
     :rtype: Mapping[SAMKinds, SAMDeprecation]
     """
-    deprecations: dict[SAMKinds, SAMDeprecation] = {}
+    deprecated_on = datetime.date(2027, 1, 1)
+    removal_on = datetime.date(2028, 1, 1)
+    deprecations: dict[SAMKinds, SAMDeprecation] = {
+        kinds.STATIC_PLUGIN: SAMDeprecation(deprecated_on, removal_on, kinds.STATIC_PLUGIN_V2),
+        kinds.AUTH_TOKEN: SAMDeprecation(deprecated_on, removal_on, kinds.AUTH_TOKEN_V2),
+    }
     return MappingProxyType(deprecations)
 
 

@@ -21,6 +21,7 @@ def references_table(kinds: type[SAMKinds]) -> Mapping[SAMKinds, Mapping[str, tu
     :rtype: Mapping[SAMKinds, Mapping[str, tuple[SAMKinds, ...]]]
     """
     account = (kinds.ACCOUNT,)
+    auth_tokens = (kinds.AUTH_TOKEN_V2, kinds.AUTH_TOKEN)
     custom_domain = (kinds.CUSTOM_DOMAIN,)
     guardrail = (kinds.GUARDRAIL,)
     llm_client = (kinds.LLM_CLIENT,)
@@ -30,6 +31,7 @@ def references_table(kinds: type[SAMKinds]) -> Mapping[SAMKinds, Mapping[str, tu
     plugins = tuple(kinds.all_plugins())
     connections = tuple(kinds.all_connections())
     references: dict[SAMKinds, dict[str, tuple[SAMKinds, ...]]] = {
+        kinds.STATIC_PLUGIN_V2: {"prompt.provider": provider},
         kinds.STATIC_PLUGIN: {"prompt.provider": provider},
         kinds.API_PLUGIN: {"connection": (kinds.API_CONNECTION,), "prompt.provider": provider},
         kinds.SKILL_PLUGIN: {"prompt.provider": provider},
@@ -49,6 +51,7 @@ def references_table(kinds: type[SAMKinds]) -> Mapping[SAMKinds, Mapping[str, tu
         # sslKey isn't here: it is the key itself, not the name of a Secret.
         kinds.SQL_CONNECTION: {"connection.password": secret, "connection.proxyPassword": secret},
         kinds.ACCOUNT: {"config.parent": account, "config.shareScope": account},
+        kinds.AUTH_TOKEN_V2: {"config.username": user},
         kinds.AUTH_TOKEN: {"config.username": user},
         kinds.BUDGET: {
             "resources.accountNumber": account,
@@ -56,7 +59,7 @@ def references_table(kinds: type[SAMKinds]) -> Mapping[SAMKinds, Mapping[str, tu
             "resources.name": (
                 kinds.ACCOUNT,
                 kinds.USER,
-                kinds.AUTH_TOKEN,
+                *auth_tokens,
                 *connections,
                 *plugins,
                 kinds.LLM_CLIENT,
@@ -86,7 +89,7 @@ def references_table(kinds: type[SAMKinds]) -> Mapping[SAMKinds, Mapping[str, tu
             "mcpClients": (kinds.MCP_CLIENT,),
             "vectorsearches": (kinds.VECTORSEARCH,),
             "guardrails": guardrail,
-            "apiKey": (kinds.AUTH_TOKEN,),
+            "apiKey": auth_tokens,
             "config.authentication.secret": secret,
             "config.approval.approvers": user,
         },
